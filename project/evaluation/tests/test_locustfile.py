@@ -1,6 +1,7 @@
 """Unit tests for Locust load testing script and traffic profiles."""
 
 import pytest
+import json
 from evaluation.locustfile import (
     MicroserviceUser,
     StepAndSpikeShape,
@@ -94,3 +95,17 @@ class TestLocustLoadScript:
         assert metrics.total_requests == 0
         assert metrics.sla_violations == 0
         assert metrics.sla_violation_rate == 0.0
+
+    def test_sla_snapshot_is_published(self, monkeypatch, tmp_path):
+        path = tmp_path / "locust-metrics.json"
+        monkeypatch.setenv("LOCUST_METRICS_FILE", str(path))
+        metrics = EvaluationEventMetrics(sla_threshold_ms=500.0)
+        for _ in range(247):
+            metrics.record_request("GET", "/", 100.0, 1)
+        assert not path.exists()
+        for _ in range(3):
+            metrics.record_request("GET", "/", 750.0, 1)
+        payload = json.loads(path.read_text())
+        assert payload["total_requests"] == 250
+        assert payload["sla_violations"] == 3
+        assert payload["p99"] == 750.0

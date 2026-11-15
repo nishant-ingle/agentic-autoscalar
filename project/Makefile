@@ -123,6 +123,7 @@ deploy: build-docker
 	@echo "Deploying target workload..."
 	kubectl apply -f k8s/namespace.yaml
 	kubectl apply -f k8s/deployment.yaml
+	kubectl apply -f k8s/workload-proxy.yaml
 	kubectl apply -f k8s/service.yaml
 	kubectl rollout restart deployment/target-workload -n $(NAMESPACE_WORKLOAD)
 	@echo "Deployment complete. (Skipped servicemonitor.yaml as we are using standalone Prometheus)"
@@ -169,7 +170,7 @@ port-forward:
 	@echo "- Prometheus: http://localhost:9090"
 	@echo "- Grafana:    http://localhost:3000 (admin / prom-operator)"
 	@echo "Press Ctrl+C to stop all tunnels."
-	@kubectl port-forward svc/target-workload -n workload-system 8080:8080 > /dev/null 2>&1 & \
+	@kubectl port-forward svc/workload-proxy -n workload-system 8080:8080 > /dev/null 2>&1 & \
 	kubectl port-forward svc/prometheus-server -n monitoring 9090:80 > /dev/null 2>&1 & \
 	kubectl port-forward svc/grafana -n monitoring 3000:80 > /dev/null 2>&1 & \
 	wait
@@ -179,6 +180,7 @@ undeploy:
 	-kubectl delete -f k8s/service.yaml --ignore-not-found
 	-kubectl delete -f k8s/deployment.yaml --ignore-not-found
 	-kubectl delete -f k8s/namespace.yaml --ignore-not-found
+	-kubectl delete -f k8s/workload-proxy.yaml --ignore-not-found
 	-helm uninstall prometheus -n $(NAMESPACE_MONITORING)
 	-helm uninstall grafana -n $(NAMESPACE_MONITORING)
 	-kubectl delete ns $(NAMESPACE_MONITORING)
@@ -457,7 +459,7 @@ epic6-verify: verify-guardrails
 # ==============================================================================
 
 evaluation-test:
-	@echo "Running Epic 7 evaluation harness test suite (15 specs)..."
+	@echo "Running Epic 7 evaluation harness test suite (23 specs)..."
 	PYTHONPATH=. ../venv/bin/pytest evaluation/tests -v
 
 evaluation-run:

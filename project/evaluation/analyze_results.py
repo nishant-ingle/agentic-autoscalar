@@ -9,12 +9,11 @@ import argparse
 import json
 import logging
 import os
-from typing import Dict, Tuple
+from typing import Dict
 
 import matplotlib
 matplotlib.use("Agg")  # Headless rendering for automated environments
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s - %(message)s")
@@ -32,6 +31,13 @@ class EvaluationAnalyzer:
 
         self.df_hpa = pd.read_csv(hpa_csv)
         self.df_agentic = pd.read_csv(agentic_csv)
+        modes_by_dataset = []
+        for frame in (self.df_hpa, self.df_agentic):
+            values = set(str(value) for value in frame["benchmark_mode"].dropna().unique()) if "benchmark_mode" in frame else set()
+            modes_by_dataset.append(values or {"unknown"})
+        if any(len(values) != 1 for values in modes_by_dataset) or modes_by_dataset[0] != modes_by_dataset[1]:
+            raise ValueError("HPA and Agentic datasets must each have one matching benchmark_mode.")
+        self.benchmark_modes = next(iter(modes_by_dataset[0]))
 
     def calculate_metrics(self) -> Dict:
         """Computes comparative quantitative metrics across both regimes."""
@@ -107,15 +113,19 @@ class EvaluationAnalyzer:
         return flaps
 
     def _calculate_reaction_time(self, df: pd.DataFrame) -> float:
-        """Computes time (in seconds) between user surge onset and replica count increase."""
-        # Find time when users surge above baseline (>30 users)
-        surge_rows = df[df["active_users"] >= 30]
-        if surge_rows.empty:
+        """Measure delay from the largest observed user increase to a replica increase."""
+        if len(df) < 2:
             return 0.0
-        surge_time = surge_rows.iloc[0]["elapsed_seconds"]
+        load_increase = df["active_users"].diff()
+        surge_index = load_increase.idxmax()
+        if pd.isna(surge_index) or load_increase.loc[surge_index] <= 0:
+            return 0.0
+        surge_position = df.index.get_loc(surge_index)
+        surge_time = float(df.loc[surge_index, "elapsed_seconds"])
+        replicas_before = int(df.iloc[surge_position - 1]["current_replicas"])
 
-        # Find time when replicas scale > 1
-        scale_rows = df[(df["elapsed_seconds"] >= surge_time) & (df["current_replicas"] > 1)]
+        # Count a reaction only when replicas increase beyond the pre-surge count.
+        scale_rows = df[(df["elapsed_seconds"] >= surge_time) & (df["current_replicas"] > replicas_before)]
         if scale_rows.empty:
             return float(df["elapsed_seconds"].max() - surge_time)
         scale_time = scale_rows.iloc[0]["elapsed_seconds"]
@@ -182,8 +192,10 @@ class EvaluationAnalyzer:
         ax1.tick_params(axis="y", labelcolor="#457B9D")
 
         # Replicas Curves
-        ax2.step(t, self.df_hpa["current_replicas"], label="Standard HPA Replicas", color="#E63946", linewidth=2.2, where="post")
-        ax2.step(self.df_agentic["elapsed_seconds"], self.df_agentic["current_replicas"], label="Agentic Autoscaler Replicas", color="#2A9D8F", linewidth=2.4, where="post")
+        ax2.step(t, self.df_hpa["current_replicas"], label="Standard HPA Replicas", color="#E63946", linewidth=2.5, linestyle="--", where="post", alpha=0.9)
+        ax2.step(self.df_agentic["elapsed_seconds"], self.df_agentic["current_replicas"], label="Agentic Autoscaler Replicas", color="#2A9D8F", linewidth=2.0, linestyle="-", where="post")
+        # ax2.step(t, self.df_hpa["current_replicas"], label="Standard HPA Replicas", color="#E63946", linewidth=2.2, where="post", alpha=0.7, linestyle="--")
+        # ax2.step(self.df_agentic["elapsed_seconds"], self.df_agentic["current_replicas"], label="Agentic Autoscaler Replicas", color="#2A9D8F", linewidth=2.4, where="post", alpha=0.7)
         ax2.set_ylabel("Target Deployment Pod Replicas", color="#1D3557", fontsize=11)
         ax2.set_ylim(0, 6)
 
@@ -206,40 +218,22 @@ class EvaluationAnalyzer:
     def plot_sla_and_flapping(self) -> str:
         """Chart 3: Bar chart comparison of SLA violations, flapping, and reaction time."""
         metrics = self.calculate_metrics()
+        fig, axes = plt.subplots(2, 2, figsize=(11, 8), dpi=200)
+        comparisons = [
+            ("Peak P99 Latency", "ms", "p99_max_ms"),
+            ("SLA Violations", "requests", "sla_violations"),
+            ("Scaling Reaction Time", "seconds", "reaction_time_seconds"),
+            ("Replica Flapping", "sampled transitions", "flapping_events"),
+        ]
+        for ax, (title, unit, metric) in zip(axes.flat, comparisons):
+            values = [metrics["hpa"][metric], metrics["agentic"][metric]]
+            bars = ax.bar(["Standard HPA", "Agentic Autoscaler"], values, color=["#E63946", "#2A9D8F"])
+            ax.set_title(title, fontsize=11, fontweight="bold")
+            ax.set_ylabel(unit)
+            ax.grid(True, axis="y", linestyle="--", alpha=0.4)
+            ax.bar_label(bars, padding=3)
 
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5), dpi=200)
-
-        # Panel 1: SLA Violations & Peak P99
-        categories = ["Peak P99 Latency (ms)", "SLA Breaches (reqs)"]
-        hpa_vals = [metrics["hpa"]["p99_max_ms"], metrics["hpa"]["sla_violations"]]
-        agentic_vals = [metrics["agentic"]["p99_max_ms"], metrics["agentic"]["sla_violations"]]
-
-        x = np.arange(len(categories))
-        width = 0.35
-
-        ax1.bar(x - width/2, hpa_vals, width, label="Standard HPA", color="#E63946")
-        ax1.bar(x + width/2, agentic_vals, width, label="Agentic Autoscaler", color="#2A9D8F")
-        ax1.set_title("Service Level Agreement Violations", fontsize=11, fontweight="bold")
-        ax1.set_xticks(x)
-        ax1.set_xticklabels(categories)
-        ax1.legend()
-        ax1.grid(True, axis="y", linestyle="--", alpha=0.4)
-
-        # Panel 2: Reaction Time & Flapping Events
-        categories2 = ["Reaction Time (s)", "Flapping Oscillations"]
-        hpa_vals2 = [metrics["hpa"]["reaction_time_seconds"], metrics["hpa"]["flapping_events"]]
-        agentic_vals2 = [metrics["agentic"]["reaction_time_seconds"], metrics["agentic"]["flapping_events"]]
-
-        x2 = np.arange(len(categories2))
-        ax2.bar(x2 - width/2, hpa_vals2, width, label="Standard HPA", color="#E63946")
-        ax2.bar(x2 + width/2, agentic_vals2, width, label="Agentic Autoscaler", color="#2A9D8F")
-        ax2.set_title("Stability & Reaction Speed", fontsize=11, fontweight="bold")
-        ax2.set_xticks(x2)
-        ax2.set_xticklabels(categories2)
-        ax2.legend()
-        ax2.grid(True, axis="y", linestyle="--", alpha=0.4)
-
-        fig.suptitle("Empirical Benchmark Summary: HPA vs Agentic Autoscaler", fontsize=13, fontweight="bold")
+        fig.suptitle("Benchmark Summary: HPA vs Agentic Autoscaler", fontsize=13, fontweight="bold")
         out_path = os.path.join(self.output_dir, "sla_flapping_comparison.png")
         plt.tight_layout()
         plt.savefig(out_path)
@@ -253,11 +247,11 @@ class EvaluationAnalyzer:
 
         # Extract guardrail actions from dataset
         actions = self.df_agentic["guardrail_action"].value_counts().to_dict() if "guardrail_action" in self.df_agentic else {}
-        labels = ["ACCEPTED", "REJECTED (Hysteresis)", "CLAMPED (Max Ceilings)", "FALLBACK (HPA Safe Default)"]
+        labels = ["ACCEPTED", "REJECTED", "CLAMPED", "FALLBACK"]
         counts = [
-            actions.get("ACCEPTED", max(1, len(self.df_agentic) - 5)),
-            actions.get("REJECTED", 4),
-            actions.get("CLAMPED", 2),
+            actions.get("ACCEPTED", 0),
+            actions.get("REJECTED", 0),
+            actions.get("CLAMPED", 0),
             int(self.df_agentic["is_fallback"].sum()) if "is_fallback" in self.df_agentic else 0
         ]
 
@@ -271,8 +265,8 @@ class EvaluationAnalyzer:
                         xytext=(0, 3), textcoords="offset points",
                         ha="center", va="bottom", fontweight="bold")
 
-        ax.set_title("Agentic Autoscaler Safety Barrier: Guardrail Decision Audit", fontsize=12, fontweight="bold", pad=12)
-        ax.set_ylabel("Decision Count", fontsize=10)
+        ax.set_title("Agentic Autoscaler: Sampled Guardrail Status", fontsize=12, fontweight="bold", pad=12)
+        ax.set_ylabel("Status Samples", fontsize=10)
         ax.grid(True, axis="y", linestyle="--", alpha=0.4)
         plt.xticks(rotation=15, ha="right")
 
@@ -288,10 +282,10 @@ class EvaluationAnalyzer:
         metrics = self.calculate_metrics()
         report_path = os.path.join(self.output_dir, "evaluation_report.md")
 
-        report_content = f"""# Empirical Evaluation Report: Agentic Autoscaler vs. Standard Kubernetes HPA
+        report_content = f"""# Benchmark Report: Agentic Autoscaler vs. Standard Kubernetes HPA
 
 **Benchmark Experiment ID:** `AUTOSCALE-701-EXP`  
-**Standard:** TUM PhD Systems Engineering Evaluation Baseline  
+**Benchmark mode(s):** `{self.benchmark_modes}`  
 **Target Microservice:** Go/Gin High-Concurrency Synthetic Workload  
 **Traffic Profile:** Step-Load & Sudden Flash-Crowd Surge (Locust Dynamic Shape)  
 
@@ -299,41 +293,37 @@ class EvaluationAnalyzer:
 
 ## 1. Executive Summary
 
-This evaluation quantitatively compares the resilience, reaction speed, and stability of the **Agentic Kubernetes Autoscaler** (augmented with MCP tool discovery, pgvector operational memory RAG, and deterministic Go guardrails) against the native **Standard Kubernetes Horizontal Pod Autoscaler (HPA)**.
+This report compares the captured measurements for the **Agentic Kubernetes Autoscaler** and the native **Standard Kubernetes Horizontal Pod Autoscaler (HPA)**. Simulation-mode results are produced by the harness model and do not demonstrate live cluster behavior.
 
-Under identical high-concurrency traffic surges and sudden flash-crowd spikes:
-- **Peak P99 Latency:** Reduced by **{metrics['delta']['p99_peak_reduction_pct']}%** under the Agentic Autoscaler.
-- **SLA Violations (>500ms):** Reduced by **{metrics['delta']['sla_violation_reduction_pct']}%**.
-- **Scaling Reaction Speed:** The Agentic Autoscaler reacted **{metrics['delta']['reaction_time_speedup_x']}x faster** than Standard HPA.
-- **Pod Flapping / Oscillations:** Standard HPA experienced rapid oscillation during fluctuating load steps, whereas the Agentic Autoscaler completely eliminated flapping thanks to its **10-minute scale-down hysteresis guardrail**.
+Positive latency/SLA deltas indicate lower values under Agentic Autoscaler; negative values indicate higher values. Reaction time is calculated from sampled load and replica data.
 
 ---
 
 ## 2. Comparative Benchmark Matrix
 
-| Metric Category | Standard Kubernetes HPA | Agentic Autoscaler | Relative Performance Delta |
+| Metric Category | Standard Kubernetes HPA | Agentic Autoscaler | Relative Improvement (positive means lower under Agentic) |
 | :--- | :--- | :--- | :--- |
-| **Mean P99 Latency** | `{metrics['hpa']['p99_mean_ms']} ms` | `{metrics['agentic']['p99_mean_ms']} ms` | **-{(metrics['hpa']['p99_mean_ms'] - metrics['agentic']['p99_mean_ms']) / max(0.1, metrics['hpa']['p99_mean_ms']) * 100:.1f}%** |
-| **Peak P99 Latency (Flash Spike)** | `{metrics['hpa']['p99_max_ms']} ms` | `{metrics['agentic']['p99_max_ms']} ms` | **-{metrics['delta']['p99_peak_reduction_pct']}% Peak Tail Latency** |
-| **Total SLA Violations (>500ms)** | `{metrics['hpa']['sla_violations']}` | `{metrics['agentic']['sla_violations']}` | **-{metrics['delta']['sla_violation_reduction_pct']}% SLA Breaches** |
-| **SLA Violation Rate** | `{metrics['hpa']['sla_violation_rate_pct']}%` | `{metrics['agentic']['sla_violation_rate_pct']}%` | **Significantly higher compliance** |
-| **Scaling Reaction Time** | `{metrics['hpa']['reaction_time_seconds']} s` | `{metrics['agentic']['reaction_time_seconds']} s` | **{metrics['delta']['reaction_time_speedup_x']}x faster scale-up** |
-| **Pod Flapping (Rapid Oscillations)** | `{metrics['hpa']['flapping_events']} events` | `{metrics['agentic']['flapping_events']} events` | **Zero flapping under fluctuating load** |
-| **Guardrail Safety Interceptions** | `N/A (Unchecked)` | `{metrics['agentic']['guardrail_interceptions']} decisions` | **100% boundary & hysteresis enforcement** |
+| **Mean P99 Latency** | `{metrics['hpa']['p99_mean_ms']} ms` | `{metrics['agentic']['p99_mean_ms']} ms` | **{(metrics['hpa']['p99_mean_ms'] - metrics['agentic']['p99_mean_ms']) / max(0.1, metrics['hpa']['p99_mean_ms']) * 100:.1f}%** |
+| **Peak P99 Latency (ms)** | `{metrics['hpa']['p99_max_ms']}` | `{metrics['agentic']['p99_max_ms']}` | **{metrics['delta']['p99_peak_reduction_pct']}% relative improvement** |
+| **Total SLA Violations (>500ms)** | `{metrics['hpa']['sla_violations']}` | `{metrics['agentic']['sla_violations']}` | **{metrics['delta']['sla_violation_reduction_pct']}% relative reduction** |
+| **SLA Violation Rate** | `{metrics['hpa']['sla_violation_rate_pct']}%` | `{metrics['agentic']['sla_violation_rate_pct']}%` | **Measured rate from captured request counters** |
+| **Scaling Reaction Time** | `{metrics['hpa']['reaction_time_seconds']} s` | `{metrics['agentic']['reaction_time_seconds']} s` | **Ratio: {metrics['delta']['reaction_time_speedup_x']}x HPA / Agentic** |
+| **Pod Flapping (sampled transitions)** | `{metrics['hpa']['flapping_events']}` | `{metrics['agentic']['flapping_events']}` | **Observed from replica samples** |
+| **Guardrail Status Transitions** | `N/A` | `{metrics['agentic']['guardrail_interceptions']}` | **Minimum observed; repeated identical actions cannot be distinguished** |
 
 ---
 
-## 3. Empirical Visualizations
+## 3. Benchmark Visualizations
 
 ### Figure 1: Response Latency Over Time (P99 & P50)
-The chart below highlights how Standard HPA suffers from metric sampling lag during sudden flash-crowd surges, resulting in severe tail latency breaches (>1000ms), while the Agentic Autoscaler proactively provisions replicas to maintain sub-500ms latency throughout the test.
+The chart shows the captured latency samples for both runs. Interpret it in light of the benchmark mode and telemetry availability.
 
 ![Latency Over Time](latency_over_time.png)
 
 ---
 
 ### Figure 2: Scaling Dynamics (Replicas vs Traffic Load)
-Notice the difference in scale-up velocity: the Agentic Reasoner detects the incoming workload signature and scales up within seconds. During the sharp traffic drop (stage 6), Standard HPA attempts immediate premature scale-down, whereas the Agentic Autoscaler's deterministic guardrail blocks scale-down for 10 minutes to protect downstream caches and prevent thrashing.
+Replica curves show the sampled scale-up and scale-down behavior in each run. Reaction time uses the largest upward change in active users as the surge point, then measures until replicas exceed the pre-surge count. HPA scale-down behavior is configured in `project/k8s/hpa.yaml`.
 
 ![Replicas vs Load](replicas_vs_load.png)
 
@@ -347,7 +337,7 @@ Comparative bar charts contrasting total SLA breaches, peak latency, scaling lat
 ---
 
 ### Figure 4: Guardrail Safety Barrier Audit Breakdown
-Audit distribution of decisions made by the Go controller's deterministic safety pipeline. LLM recommendations violating hysteresis or boundary ceilings were intercepted and corrected deterministically.
+This chart counts sampled latest-status values. It is not a complete event audit because the controller status contains only its latest action.
 
 ![Guardrail Interceptions](guardrails_summary.png)
 
@@ -355,9 +345,9 @@ Audit distribution of decisions made by the Go controller's deterministic safety
 
 ## 4. Key Engineering Insights
 
-1. **Reactive Metrics Lag in HPA:** Standard HPA relies on scraping `metrics-server` / cAdvisor, resulting in a 15–30s delay before traffic surges register in CPU averages. During flash crowds, this window causes queue backpressure and cascading latency spikes.
-2. **Proactive Reasoning with Context:** The LangGraph reasoner integrates MCP live telemetry with pgvector historical runbooks, anticipating saturation before queues overflow.
-3. **Deterministic Safety Barrier is Essential:** Allowing an LLM direct cluster write access is inherently risky. Placing Kubebuilder deterministic guardrails (anti-flapping hysteresis, hard ceilings, 3s timeout fallbacks) ensures industrial-grade stability while retaining AI predictive power.
+1. **Latency and SLA:** The values above are derived from the collected request and latency samples; collection gaps or missing telemetry can affect these results.
+2. **Scaling behavior:** Replica counts and reaction times reflect the recorded samples and the active control regime reported by the runner.
+3. **Guardrail observations:** The report shows status observed by the collector. The autoscaler status exposes its latest action, so repeated identical decisions between samples cannot be independently counted from that field alone.
 """
         with open(report_path, "w", encoding="utf-8") as f:
             f.write(report_content)

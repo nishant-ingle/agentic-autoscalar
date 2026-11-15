@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workload-proxy-config
+  namespace: workload-system
+  labels:
+    app.kubernetes.io/name: workload-proxy
+    app.kubernetes.io/part-of: agentic-autoscaler
+data:
+  nginx.conf: |
+    events {
+      worker_connections 2048;
+    }
+    http {
+      proxy_buffering off;
+      keepalive_timeout 0; # Forces connection re-establishment to re-balance via kube-proxy
+
+      server {
+        listen 8080;
+
+        location / {
+          proxy_pass http://target-workload.workload-system.svc.cluster.local:8080;
+          proxy_http_version 1.1;
+          proxy_set_header Connection "close";
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workload-proxy
+  namespace: workload-system
+  labels:
+    app: workload-proxy
+    app.kubernetes.io/name: workload-proxy
+    app.kubernetes.io/part-of: agentic-autoscaler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: workload-proxy
+  template:
+    metadata:
+      labels:
+        app: workload-proxy
+    spec:
+      containers:
+      - name: nginx-proxy
+        image: nginx:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+        resources:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        volumeMounts:
+        - name: nginx-config
+          mountPath: /etc/nginx/nginx.conf
+          subPath: nginx.conf
+      volumes:
+      - name: nginx-config
+        configMap:
+          name: workload-proxy-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: workload-proxy
+  namespace: workload-system
+  labels:
+    app: workload-proxy
+    app.kubernetes.io/name: workload-proxy
+    app.kubernetes.io/part-of: agentic-autoscaler
+spec:
+  type: ClusterIP
+  selector:
+    app: workload-proxy
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080

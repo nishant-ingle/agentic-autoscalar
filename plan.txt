@@ -221,5 +221,5 @@ Every user story is structured with precise acceptance criteria, pre-requisites,
 #### **Acceptance Criteria:**
 
 * [x] Locust script successfully drives reproducible, high-concurrency traffic loads against target endpoints.
-* [x] Evaluation harness automatically exports time-series metrics into clean comparison datasets.
-* [x] Final report generates clean charts demonstrating the comparative resilience, response time, and stability of the Agentic Autoscaler against Standard HPA.
+* [x] Evaluation harness automatically exports live time-series metrics into clean comparison datasets.
+* [x] Final report generates comparative charts from live HPA and Agentic Autoscaler runs.

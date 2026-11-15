@@ -1,7 +1,7 @@
-# Empirical Evaluation Report: Agentic Autoscaler vs. Standard Kubernetes HPA
+# Benchmark Report: Agentic Autoscaler vs. Standard Kubernetes HPA
 
 **Benchmark Experiment ID:** `AUTOSCALE-701-EXP`  
-**Standard:** TUM PhD Systems Engineering Evaluation Baseline  
+**Benchmark mode(s):** `cluster`  
 **Target Microservice:** Go/Gin High-Concurrency Synthetic Workload  
 **Traffic Profile:** Step-Load & Sudden Flash-Crowd Surge (Locust Dynamic Shape)  
 
@@ -9,41 +9,37 @@
 
 ## 1. Executive Summary
 
-This evaluation quantitatively compares the resilience, reaction speed, and stability of the **Agentic Kubernetes Autoscaler** (augmented with MCP tool discovery, pgvector operational memory RAG, and deterministic Go guardrails) against the native **Standard Kubernetes Horizontal Pod Autoscaler (HPA)**.
+This report compares the captured measurements for the **Agentic Kubernetes Autoscaler** and the native **Standard Kubernetes Horizontal Pod Autoscaler (HPA)**. Simulation-mode results are produced by the harness model and do not demonstrate live cluster behavior.
 
-Under identical high-concurrency traffic surges and sudden flash-crowd spikes:
-- **Peak P99 Latency:** Reduced by **97.6%** under the Agentic Autoscaler.
-- **SLA Violations (>500ms):** Reduced by **100.0%**.
-- **Scaling Reaction Speed:** The Agentic Autoscaler reacted **2.0x faster** than Standard HPA.
-- **Pod Flapping / Oscillations:** Standard HPA experienced rapid oscillation during fluctuating load steps, whereas the Agentic Autoscaler completely eliminated flapping thanks to its **10-minute scale-down hysteresis guardrail**.
+Positive latency/SLA deltas indicate lower values under Agentic Autoscaler; negative values indicate higher values. Reaction time is calculated from sampled load and replica data.
 
 ---
 
 ## 2. Comparative Benchmark Matrix
 
-| Metric Category | Standard Kubernetes HPA | Agentic Autoscaler | Relative Performance Delta |
+| Metric Category | Standard Kubernetes HPA | Agentic Autoscaler | Relative Improvement (positive means lower under Agentic) |
 | :--- | :--- | :--- | :--- |
-| **Mean P99 Latency** | `581.96 ms` | `50.72 ms` | **-91.3%** |
-| **Peak P99 Latency (Flash Spike)** | `2715.0 ms` | `64.25 ms` | **-97.6% Peak Tail Latency** |
-| **Total SLA Violations (>500ms)** | `3016` | `0` | **-100.0% SLA Breaches** |
-| **SLA Violation Rate** | `25.22%` | `0.0%` | **Significantly higher compliance** |
-| **Scaling Reaction Time** | `0.2 s` | `0.1 s` | **2.0x faster scale-up** |
-| **Pod Flapping (Rapid Oscillations)** | `0 events` | `0 events` | **Zero flapping under fluctuating load** |
-| **Guardrail Safety Interceptions** | `N/A (Unchecked)` | `7 decisions` | **100% boundary & hysteresis enforcement** |
+| **Mean P99 Latency** | `1104.41 ms` | `1016.06 ms` | **8.0%** |
+| **Peak P99 Latency (ms)** | `1783.83` | `1604.31` | **10.1% relative improvement** |
+| **Total SLA Violations (>500ms)** | `6771` | `6429` | **5.1% relative reduction** |
+| **SLA Violation Rate** | `32.39%` | `28.71%` | **Measured rate from captured request counters** |
+| **Scaling Reaction Time** | `118.3 s` | `118.3 s` | **Ratio: 1.0x HPA / Agentic** |
+| **Pod Flapping (sampled transitions)** | `0` | `0` | **Observed from replica samples** |
+| **Guardrail Status Transitions** | `N/A` | `1` | **Minimum observed; repeated identical actions cannot be distinguished** |
 
 ---
 
-## 3. Empirical Visualizations
+## 3. Benchmark Visualizations
 
 ### Figure 1: Response Latency Over Time (P99 & P50)
-The chart below highlights how Standard HPA suffers from metric sampling lag during sudden flash-crowd surges, resulting in severe tail latency breaches (>1000ms), while the Agentic Autoscaler proactively provisions replicas to maintain sub-500ms latency throughout the test.
+The chart shows the captured latency samples for both runs. Interpret it in light of the benchmark mode and telemetry availability.
 
 ![Latency Over Time](latency_over_time.png)
 
 ---
 
 ### Figure 2: Scaling Dynamics (Replicas vs Traffic Load)
-Notice the difference in scale-up velocity: the Agentic Reasoner detects the incoming workload signature and scales up within seconds. During the sharp traffic drop (stage 6), Standard HPA attempts immediate premature scale-down, whereas the Agentic Autoscaler's deterministic guardrail blocks scale-down for 10 minutes to protect downstream caches and prevent thrashing.
+Replica curves show the sampled scale-up and scale-down behavior in each run. Reaction time uses the largest upward change in active users as the surge point, then measures until replicas exceed the pre-surge count. HPA scale-down behavior is configured in `project/k8s/hpa.yaml`.
 
 ![Replicas vs Load](replicas_vs_load.png)
 
@@ -57,7 +53,7 @@ Comparative bar charts contrasting total SLA breaches, peak latency, scaling lat
 ---
 
 ### Figure 4: Guardrail Safety Barrier Audit Breakdown
-Audit distribution of decisions made by the Go controller's deterministic safety pipeline. LLM recommendations violating hysteresis or boundary ceilings were intercepted and corrected deterministically.
+This chart counts sampled latest-status values. It is not a complete event audit because the controller status contains only its latest action.
 
 ![Guardrail Interceptions](guardrails_summary.png)
 
@@ -65,6 +61,6 @@ Audit distribution of decisions made by the Go controller's deterministic safety
 
 ## 4. Key Engineering Insights
 
-1. **Reactive Metrics Lag in HPA:** Standard HPA relies on scraping `metrics-server` / cAdvisor, resulting in a 15–30s delay before traffic surges register in CPU averages. During flash crowds, this window causes queue backpressure and cascading latency spikes.
-2. **Proactive Reasoning with Context:** The LangGraph reasoner integrates MCP live telemetry with pgvector historical runbooks, anticipating saturation before queues overflow.
-3. **Deterministic Safety Barrier is Essential:** Allowing an LLM direct cluster write access is inherently risky. Placing Kubebuilder deterministic guardrails (anti-flapping hysteresis, hard ceilings, 3s timeout fallbacks) ensures industrial-grade stability while retaining AI predictive power.
+1. **Latency and SLA:** The values above are derived from the collected request and latency samples; collection gaps or missing telemetry can affect these results.
+2. **Scaling behavior:** Replica counts and reaction times reflect the recorded samples and the active control regime reported by the runner.
+3. **Guardrail observations:** The report shows status observed by the collector. The autoscaler status exposes its latest action, so repeated identical decisions between samples cannot be independently counted from that field alone.

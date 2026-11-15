@@ -136,7 +136,7 @@
 
 	[t7: comparative evaluation harness (locust & hpa benchmarking)]
 		local-test (unit & simulation tests):
-			# 1. Run the automated pytest suite (15 specs covering Locust profiles, shape generator, metrics collector, and analyzer)
+			# 1. Run the automated pytest suite (23 specs covering Locust profiles, shape generator, metrics collector, and analyzer)
 			make evaluation-test
 
 			# 2. Run the comparative evaluation benchmark runner in simulation mode
@@ -158,12 +158,20 @@
 			# 2. Open port-forwards in background or separate terminals
 			make port-forward
 
-			# 3. Apply standard HPA for baseline comparison or delete to test Agentic Autoscaler
-			make evaluation-hpa-apply
-			make evaluation-hpa-delete
-
-			# 4. Execute live comparative benchmark runner against the cluster (Locust drives live traffic to target endpoints)
+			# 3. (Optinal) Execute live comparative benchmark runner against the cluster (Locust drives live traffic to target endpoints)
 			make evaluation-run
+
+			# 4a. Verify epic7 acceptance criteria end-to-end
+			make verify-evaluation
+
+
+			# 4b. Locust UI
+
+			cd project/evaluation
+			../../venv/bin/locust -f locustfile.py --host http://localhost:8080
+
+			Open your browser to: http://localhost:8089
+			(The StepAndSpikeShape will automatically drive the traffic curve without needing manual start).
 
 			# 5. Generate and view final evaluation report & charts
 			make evaluation-analyze

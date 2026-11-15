@@ -1,8 +1,10 @@
 """Unit tests for BenchmarkRunner and comparative regime orchestration."""
 
 import os
+import csv
 import pytest
 from evaluation.benchmark_runner import BenchmarkRunner
+from evaluation.metrics_collector import MetricsCollector
 
 
 class TestBenchmarkRunner:
@@ -41,6 +43,8 @@ class TestBenchmarkRunner:
         assert os.path.exists(csv_path)
         assert os.path.basename(csv_path) == "hpa_metrics.csv"
         assert os.path.getsize(csv_path) > 0
+        with open(csv_path, newline="", encoding="utf-8") as stream:
+            assert next(csv.DictReader(stream))["benchmark_mode"] == "simulation"
 
     def test_run_regime_agentic_simulation(self, tmp_path):
         """Verify executing Agentic Autoscaler regime generates CSV dataset."""
@@ -66,3 +70,12 @@ class TestBenchmarkRunner:
         assert "agentic_csv" in results
         assert os.path.exists(results["hpa_csv"])
         assert os.path.exists(results["agentic_csv"])
+
+    def test_hpa_simulated_delay_starts_at_traffic_increase(self, tmp_path, monkeypatch):
+        runner = BenchmarkRunner(output_dir=str(tmp_path), stage_duration_secs=25, mode="simulation")
+        samples = []
+        monkeypatch.setattr("evaluation.benchmark_runner.MetricsCollector.collect_sample", lambda self, **kwargs: samples.append(kwargs))
+        runner._run_simulation_profile("Standard-HPA", MetricsCollector(regime="Standard-HPA"))
+        assert len(samples) > 49
+        assert samples[48]["override_replicas"] == 2  # elapsed 96s, before the flash-crowd lag ends
+        assert samples[49]["override_replicas"] > 2  # elapsed 98s, first sample after the lag

@@ -3,6 +3,7 @@
 import csv
 import json
 import os
+import subprocess
 import pytest
 from evaluation.metrics_collector import MetricsCollector, MetricSample
 
@@ -34,6 +35,7 @@ class TestMetricsCollector:
         assert sample.p99_latency_ms == 85.0
         assert sample.current_replicas == 2
         assert sample.cpu_utilization_pct == 65.5
+        assert sample.benchmark_mode == "unknown"
         assert len(collector.samples) == 1
 
         collector.stop()
@@ -41,7 +43,7 @@ class TestMetricsCollector:
 
     def test_export_to_csv(self, tmp_path):
         """Verify CSV export formats all required evaluation columns."""
-        collector = MetricsCollector(regime="Agentic-Autoscaler")
+        collector = MetricsCollector(regime="Agentic-Autoscaler", benchmark_mode="cluster")
         collector.start()
 
         collector.collect_sample(
@@ -63,9 +65,70 @@ class TestMetricsCollector:
             assert len(rows) == 1
             row = rows[0]
             assert row["regime"] == "Agentic-Autoscaler"
+            assert row["benchmark_mode"] == "cluster"
             assert row["active_users"] == "50"
             assert float(row["p99_latency_ms"]) == 110.0
             assert int(row["current_replicas"]) == 3
+
+    def test_accepts_locust_cumulative_counters(self):
+        collector = MetricsCollector(regime="Standard-HPA")
+        sample = collector.collect_sample(
+            override_total_requests=200,
+            override_sla_violations=7,
+            override_error_rate_pct=2.5,
+        )
+        assert sample.total_requests == 200
+        assert sample.sla_violations == 7
+        assert sample.error_rate_pct == 2.5
+
+    def test_reads_locust_current_percentiles_and_rps(self, monkeypatch):
+        class Response:
+            status_code = 200
+
+            def json(self):
+                return {
+                    "current_rps": 42.5,
+                    "total_rps": 13.0,
+                    "user_count": 17,
+                    "stats": [{
+                        "name": "Aggregated",
+                        "num_requests": 123,
+                        "num_failures": 2,
+                        "max_response_time": 900,
+                    }],
+                    "current_response_time_percentiles": {
+                        "response_time_percentile_0.5": 20,
+                        "response_time_percentile_0.9": 100,
+                        "response_time_percentile_0.95": 200,
+                        "response_time_percentile_0.99": 400,
+                    },
+                }
+
+        monkeypatch.setattr("evaluation.metrics_collector.requests.get", lambda *args, **kwargs: Response())
+        metrics = MetricsCollector(regime="Standard-HPA")._query_locust_stats()
+        assert metrics["rps"] == 42.5
+        assert metrics["active_users"] == 17
+        assert metrics["p50"] == 20
+        assert metrics["p90"] == 100
+        assert metrics["p95"] == 200
+        assert metrics["p99"] == 400
+
+    def test_cpu_quantity_conversion(self):
+        assert MetricsCollector._cpu_quantity_to_cores("250m") == 0.25
+        assert MetricsCollector._cpu_quantity_to_cores("2") == 2.0
+
+    def test_ready_replicas_missing_are_not_reported_as_ready(self, monkeypatch):
+        monkeypatch.setattr(
+            "evaluation.metrics_collector.subprocess.run",
+            lambda *args, **kwargs: subprocess.CompletedProcess(args[0], 0, stdout="3,"),
+        )
+        replicas = MetricsCollector(regime="Standard-HPA")._query_k8s_replicas()
+        assert replicas == {"desired": 3, "current": 0}
+
+    def test_empty_csv_export_fails_instead_of_leaving_stale_data(self, tmp_path):
+        collector = MetricsCollector(regime="Standard-HPA")
+        with pytest.raises(ValueError, match="No metric samples"):
+            collector.export_to_csv(str(tmp_path / "empty.csv"))
 
     def test_export_to_json(self, tmp_path):
         """Verify structured JSON dataset export."""

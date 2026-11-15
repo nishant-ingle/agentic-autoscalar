@@ -20,6 +20,7 @@ def sample_datasets(tmp_path):
             "timestamp": 1700000000 + t,
             "elapsed_seconds": t,
             "regime": "Standard-HPA",
+            "benchmark_mode": "simulation",
             "active_users": 10 if i < 3 else (100 if i < 7 else 20),
             "rps": 50.0 if i < 3 else 500.0,
             "p50_latency_ms": 25.0 if i < 3 else 280.0,
@@ -43,6 +44,7 @@ def sample_datasets(tmp_path):
             "timestamp": 1700000000 + t,
             "elapsed_seconds": t,
             "regime": "Agentic-Autoscaler",
+            "benchmark_mode": "simulation",
             "active_users": 10 if i < 3 else (100 if i < 7 else 20),
             "rps": 50.0 if i < 3 else 500.0,
             "p50_latency_ms": 15.0 if i < 3 else 45.0,
@@ -112,7 +114,29 @@ class TestEvaluationAnalyzer:
 
         with open(report_path, "r", encoding="utf-8") as f:
             content = f.read()
-            assert "Empirical Evaluation Report" in content
+            assert "Benchmark Report" in content
+            assert "simulation" in content
             assert "Standard Kubernetes HPA" in content
             assert "Agentic Autoscaler" in content
             assert "Figure 1: Response Latency Over Time" in content
+            assert "complete flapping elimination" not in content.lower()
+            assert "Zero flapping under fluctuating load" not in content
+
+    def test_guardrail_chart_does_not_invent_actions(self, sample_datasets):
+        hpa_csv, agentic_csv, out_dir = sample_datasets
+        df = pd.read_csv(agentic_csv)
+        df["guardrail_action"] = "NONE"
+        df.to_csv(agentic_csv, index=False)
+        analyzer = EvaluationAnalyzer(hpa_csv, agentic_csv, out_dir)
+        analyzer.plot_guardrails_breakdown()
+        # The plotted source values are available from the dataset; no synthetic
+        # action fallback should be introduced when all observations are NONE.
+        assert analyzer.df_agentic["guardrail_action"].value_counts().to_dict() == {"NONE": len(df)}
+
+    def test_rejects_datasets_from_different_modes(self, sample_datasets):
+        hpa_csv, agentic_csv, out_dir = sample_datasets
+        df = pd.read_csv(agentic_csv)
+        df["benchmark_mode"] = "cluster"
+        df.to_csv(agentic_csv, index=False)
+        with pytest.raises(ValueError, match="matching benchmark_mode"):
+            EvaluationAnalyzer(hpa_csv, agentic_csv, out_dir)

@@ -9,13 +9,16 @@ between runs and producing inputs for the evaluation analysis engine.
 """
 
 import argparse
+import json
 import logging
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import time
 from typing import Dict, Optional
+import requests
 
 from evaluation.locustfile import StepAndSpikeShape
 from evaluation.metrics_collector import MetricsCollector
@@ -35,7 +38,7 @@ class BenchmarkRunner:
         target_url: str = "http://localhost:8080",
         prometheus_url: str = "http://localhost:9090",
         output_dir: str = "project/evaluation/results",
-        stage_duration_secs: int = 25,
+        stage_duration_secs: int = 258,
         namespace: str = "workload-system",
         deployment_name: str = "target-workload",
         mode: str = "auto",  # 'auto', 'cluster', or 'simulation'
@@ -47,11 +50,54 @@ class BenchmarkRunner:
         self.namespace = namespace
         self.deployment_name = deployment_name
         self.mode = mode
+        self._pf_proc: Optional[subprocess.Popen] = None
 
         # Resolve mode
         if self.mode == "auto":
             self.mode = "cluster" if self._is_cluster_available() else "simulation"
         logger.info(f"Initialized BenchmarkRunner in '{self.mode}' mode. Target: {self.target_url}")
+
+    def __del__(self):
+        self.cleanup()
+
+    def cleanup(self):
+        """Terminates any background port-forward process spawned by the runner."""
+        if self._pf_proc is not None:
+            try:
+                self._pf_proc.terminate()
+                self._pf_proc.wait(timeout=2)
+            except Exception:
+                pass
+            self._pf_proc = None
+
+    def _ensure_target_accessible(self):
+        """Ensures target service is reachable; starts port-forward if necessary."""
+        if self.mode != "cluster":
+            return
+        try:
+            resp = requests.get(f"{self.target_url}/healthz", timeout=1.0)
+            if resp.status_code == 200:
+                return
+        except Exception:
+            pass
+
+        # Try to start kubectl port-forward if targeting localhost:8080 or 127.0.0.1:8080
+        if ("8080" in self.target_url) and ("localhost" in self.target_url or "127.0.0.1" in self.target_url):
+            logger.info("Target service not reachable at %s. Spawning kubectl port-forward tunnel...", self.target_url)
+            self._pf_proc = subprocess.Popen(
+                ["kubectl", "port-forward", "svc/workload-proxy", "-n", self.namespace, "8080:8080"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            )
+            for _ in range(10):
+                time.sleep(1.0)
+                try:
+                    resp = requests.get(f"{self.target_url}/healthz", timeout=1.0)
+                    if resp.status_code == 200:
+                        logger.info("Successfully established port-forward tunnel to %s", self.target_url)
+                        return
+                except Exception:
+                    pass
+            logger.warning("Port-forward tunnel launched but target healthz did not respond.")
 
     def _is_cluster_available(self) -> bool:
         """Checks if kubectl can reach the local Kubernetes cluster."""
@@ -61,6 +107,19 @@ class BenchmarkRunner:
         except Exception:
             return False
 
+    def _wait_for_workload_idle(self):
+        """Waits for deployment to scale down to 1 replica and lets residual CPU metrics subside."""
+        if self.mode == "simulation":
+            return
+        logger.info("Waiting for deployment rollout to settle at 1 replica...")
+        subprocess.run(
+            ["kubectl", "rollout", "status", f"deployment/{self.deployment_name}", "-n", self.namespace, "--timeout=120s"],
+            capture_output=True, text=True, check=True
+        )
+        # 15s pause allows Prometheus cAdvisor 15-30s moving averages and leftover requests to settle
+        logger.info("Allowing 15s for workload metrics to quiesce to baseline...")
+        time.sleep(15)
+
     def reset_state_for_hpa(self):
         """Prepares cluster for Regime A: Standard HPA."""
         logger.info("Resetting cluster state for Standard Kubernetes HPA...")
@@ -68,25 +127,31 @@ class BenchmarkRunner:
             logger.info("[Simulation] HPA state reset complete.")
             return
 
-        # 1. Remove AgenticAutoscaler CR
+        hpa_manifest = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "k8s", "hpa.yaml"))
+        if not os.path.isfile(hpa_manifest):
+            raise FileNotFoundError(f"Required HPA manifest not found: {hpa_manifest}")
+
+        # 1. Clean up any existing autoscalers first
         subprocess.run(
             ["kubectl", "delete", "agenticautoscaler", "target-workload-autoscaler", "-n", self.namespace, "--ignore-not-found"],
-            capture_output=True
+            capture_output=True, text=True, check=True
+        )
+        subprocess.run(
+            ["kubectl", "delete", "hpa", "target-workload-hpa", "-n", self.namespace, "--ignore-not-found"],
+            capture_output=True, text=True, check=True
         )
 
-        # 2. Reset deployment to 1 replica
+        # 2. Reset deployment to 1 replica and wait for idle baseline
         subprocess.run(
             ["kubectl", "scale", "deployment", self.deployment_name, "-n", self.namespace, "--replicas=1"],
-            capture_output=True
+            capture_output=True, text=True, check=True
         )
+        self._wait_for_workload_idle()
 
         # 3. Apply standard HPA manifest
-        hpa_manifest = os.path.join(os.path.dirname(__file__), "..", "k8s", "hpa.yaml")
-        if os.path.exists(hpa_manifest):
-            subprocess.run(["kubectl", "apply", "-f", hpa_manifest], capture_output=True)
-
-        logger.info("Waiting 10s for HPA deployment stabilization...")
-        time.sleep(10)
+        subprocess.run(["kubectl", "apply", "-f", hpa_manifest], capture_output=True, text=True, check=True)
+        subprocess.run(["kubectl", "wait", "--for=condition=AbleToScale", "hpa/target-workload-hpa", "-n", self.namespace, "--timeout=120s"], capture_output=True, text=True, check=True)
+        logger.info("Standard HPA ready at baseline.")
 
     def reset_state_for_agentic(self):
         """Prepares cluster for Regime B: Agentic Autoscaler."""
@@ -95,34 +160,45 @@ class BenchmarkRunner:
             logger.info("[Simulation] Agentic state reset complete.")
             return
 
-        # 1. Remove standard HPA
+        aa_manifest = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "k8s", "agenticautoscaler.yaml"))
+        if not os.path.isfile(aa_manifest):
+            raise FileNotFoundError(f"Required AgenticAutoscaler manifest not found: {aa_manifest}")
+
+        # 1. Clean up any existing autoscalers first
         subprocess.run(
             ["kubectl", "delete", "hpa", "target-workload-hpa", "-n", self.namespace, "--ignore-not-found"],
-            capture_output=True
+            capture_output=True, text=True, check=True
+        )
+        subprocess.run(
+            ["kubectl", "delete", "agenticautoscaler", "target-workload-autoscaler", "-n", self.namespace, "--ignore-not-found"],
+            capture_output=True, text=True, check=True
         )
 
-        # 2. Reset deployment to 1 replica
+        # 2. Reset deployment to 1 replica and wait for idle baseline
         subprocess.run(
             ["kubectl", "scale", "deployment", self.deployment_name, "-n", self.namespace, "--replicas=1"],
-            capture_output=True
+            capture_output=True, text=True, check=True
         )
+        self._wait_for_workload_idle()
 
         # 3. Apply AgenticAutoscaler CR
-        aa_manifest = os.path.join(os.path.dirname(__file__), "..", "k8s", "agenticautoscaler.yaml")
-        if os.path.exists(aa_manifest):
-            subprocess.run(["kubectl", "apply", "-f", aa_manifest], capture_output=True)
-
-        logger.info("Waiting 10s for Agentic Autoscaler stabilization...")
-        time.sleep(10)
+        subprocess.run(["kubectl", "apply", "-f", aa_manifest], capture_output=True, text=True, check=True)
+        subprocess.run(["kubectl", "rollout", "status", f"deployment/{self.deployment_name}", "-n", self.namespace, "--timeout=120s"], capture_output=True, text=True, check=True)
+        subprocess.run(["kubectl", "wait", "--for=condition=ScalingActive", "agenticautoscaler/target-workload-autoscaler", "-n", self.namespace, "--timeout=120s"], capture_output=True, text=True, check=True)
+        logger.info("Agentic Autoscaler ready at baseline.")
 
     def run_regime(self, regime: str) -> str:
         """Executes load test and metric collection for a specified regime."""
         logger.info(f"=== Starting Evaluation Run: {regime} ===")
         csv_filename = "hpa_metrics.csv" if regime == "Standard-HPA" else "agentic_metrics.csv"
+        os.makedirs(self.output_dir, exist_ok=True)
         csv_path = os.path.join(self.output_dir, csv_filename)
+        if os.path.exists(csv_path):
+            os.unlink(csv_path)
 
         collector = MetricsCollector(
             regime=regime,
+            benchmark_mode=self.mode,
             prometheus_url=self.prometheus_url,
             namespace=self.namespace,
             deployment_name=self.deployment_name,
@@ -141,9 +217,14 @@ class BenchmarkRunner:
 
     def _run_cluster_locust_profile(self, regime: str, collector: MetricsCollector):
         """Runs Locust against live cluster endpoints while collecting metrics."""
+        self._ensure_target_accessible()
         total_duration = self.stage_duration_secs * 7
         env = os.environ.copy()
         env["STAGE_DURATION_SECS"] = str(self.stage_duration_secs)
+        metrics_path = os.path.abspath(os.path.join(self.output_dir, f"locust_{regime.lower()}_metrics.json"))
+        env["LOCUST_METRICS_FILE"] = metrics_path
+        if os.path.exists(metrics_path):
+            os.unlink(metrics_path)
 
         locustfile_path = os.path.join(os.path.dirname(__file__), "locustfile.py")
         cmd = [
@@ -151,16 +232,17 @@ class BenchmarkRunner:
             "-f", locustfile_path,
             "--headless",
             "--host", self.target_url,
-            "--run-time", f"{total_duration}s",
             "--csv", os.path.join(self.output_dir, f"locust_{regime.lower()}"),
         ]
 
         logger.info(f"Spawning Locust process: {' '.join(cmd)}")
-        proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        proc = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-        shape = StepAndSpikeShape()
-        shape.stage_duration = self.stage_duration_secs
         start_t = time.time()
+        start_monotonic = time.monotonic()
+        last_total = 0
+        last_snapshot_t = start_monotonic
+        last_rps = 0.0
 
         while proc.poll() is None:
             now = time.time()
@@ -169,17 +251,59 @@ class BenchmarkRunner:
                 proc.terminate()
                 break
 
-            # Find active users from shape curve
-            stage_users = 10
-            for stage in shape.get_stages():
-                if elapsed < stage["duration"]:
-                    stage_users = stage["users"]
-                    break
-
-            collector.collect_sample(active_users=stage_users)
+            snapshot = {}
+            try:
+                with open(metrics_path, encoding="utf-8") as stream:
+                    snapshot = json.load(stream)
+            except (OSError, ValueError):
+                pass
+            total = int(snapshot.get("total_requests", 0))
+            failures = int(snapshot.get("failed_requests", 0))
+            sample_t = time.monotonic()
+            if total > last_total:
+                interval = max(0.001, sample_t - last_snapshot_t)
+                last_rps = (total - last_total) / interval
+                last_total = total
+                last_snapshot_t = sample_t
+            elif sample_t - last_snapshot_t >= 3.0:
+                last_rps = 0.0
+            collector.collect_sample(
+                active_users=int(snapshot.get("active_users", 0)) if snapshot else 0,
+                override_rps=last_rps if snapshot else None,
+                override_latencies={
+                    "p50": float(snapshot.get("p50", 0.0)),
+                    "p90": float(snapshot.get("p90", 0.0)),
+                    "p95": float(snapshot.get("p95", 0.0)),
+                    "p99": float(snapshot.get("p99", 0.0)),
+                    "max": float(snapshot.get("max_latency_ms", 0.0)),
+                } if snapshot else None,
+                override_total_requests=total if snapshot else None,
+                override_sla_violations=int(snapshot.get("sla_violations", 0)) if snapshot else None,
+                override_error_rate_pct=(failures / total * 100.0) if total else 0.0,
+            )
             time.sleep(2.0)
 
         proc.wait(timeout=10)
+        if proc.returncode and proc.returncode not in (0, -15, -signal.SIGTERM if hasattr(signal, "SIGTERM") else -15, -9, 143):
+            raise RuntimeError(f"Locust exited with status {proc.returncode}")
+        # Preserve final cumulative counts in the last sample even if collection stopped
+        # between the final request and the final polling tick.
+        if collector.samples:
+            try:
+                with open(metrics_path, encoding="utf-8") as stream:
+                    snapshot = json.load(stream)
+                collector.samples[-1].total_requests = int(snapshot.get("total_requests", 0))
+                collector.samples[-1].sla_violations = int(snapshot.get("sla_violations", 0))
+                collector.samples[-1].p50_latency_ms = round(float(snapshot.get("p50", 0.0)), 2)
+                collector.samples[-1].p90_latency_ms = round(float(snapshot.get("p90", 0.0)), 2)
+                collector.samples[-1].p95_latency_ms = round(float(snapshot.get("p95", 0.0)), 2)
+                collector.samples[-1].p99_latency_ms = round(float(snapshot.get("p99", 0.0)), 2)
+                collector.samples[-1].max_latency_ms = round(float(snapshot.get("max_latency_ms", 0.0)), 2)
+                collector.samples[-1].active_users = int(snapshot.get("active_users", 0))
+                total = int(snapshot.get("total_requests", 0))
+                collector.samples[-1].error_rate_pct = round(int(snapshot.get("failed_requests", 0)) / total * 100.0, 2) if total else 0.0
+            except (OSError, ValueError):
+                pass
         logger.info("Locust execution completed.")
 
     def _run_simulation_profile(self, regime: str, collector: MetricsCollector):
@@ -200,6 +324,7 @@ class BenchmarkRunner:
         scale_cooldown = 15.0
         hpa_metric_delay = 20.0  # seconds delay for HPA reactive reaction
         last_traffic_spike_time = 0.0
+        previous_users = 0
         cum_requests = 0
         sla_violations = 0
 
@@ -215,6 +340,11 @@ class BenchmarkRunner:
                 if elapsed < stage["duration"]:
                     users = stage["users"]
                     break
+            # Treat the flash-crowd jump as the spike onset; earlier step loads
+            # are sustained phases, not the sudden event whose HPA lag is modeled.
+            if users >= 150 and previous_users < 150:
+                last_traffic_spike_time = elapsed
+            previous_users = users
 
             # 2. Simulate traffic RPS and load
             rps = users * 6.5
@@ -311,19 +441,21 @@ class BenchmarkRunner:
         """Runs the complete comparative benchmark across both regimes."""
         os.makedirs(self.output_dir, exist_ok=True)
         results = {}
+        try:
+            # 1. Regime A: Standard Kubernetes HPA
+            self.reset_state_for_hpa()
+            hpa_csv = self.run_regime("Standard-HPA")
+            results["hpa_csv"] = hpa_csv
 
-        # 1. Regime A: Standard Kubernetes HPA
-        self.reset_state_for_hpa()
-        hpa_csv = self.run_regime("Standard-HPA")
-        results["hpa_csv"] = hpa_csv
+            # 2. Regime B: Agentic Autoscaler
+            self.reset_state_for_agentic()
+            agentic_csv = self.run_regime("Agentic-Autoscaler")
+            results["agentic_csv"] = agentic_csv
 
-        # 2. Regime B: Agentic Autoscaler
-        self.reset_state_for_agentic()
-        agentic_csv = self.run_regime("Agentic-Autoscaler")
-        results["agentic_csv"] = agentic_csv
-
-        logger.info("Comparative benchmark completed successfully!")
-        return results
+            logger.info("Comparative benchmark completed successfully!")
+            return results
+        finally:
+            self.cleanup()
 
 
 def main():
@@ -331,7 +463,7 @@ def main():
     parser.add_argument("--mode", default="auto", choices=["auto", "cluster", "simulation"])
     parser.add_argument("--target-url", default="http://localhost:8080")
     parser.add_argument("--output-dir", default="project/evaluation/results")
-    parser.add_argument("--stage-duration", type=int, default=25)
+    parser.add_argument("--stage-duration", type=int, default=258)
     parser.add_argument("--regime", default="all", choices=["all", "hpa", "agentic"])
 
     args = parser.parse_args()
@@ -342,14 +474,17 @@ def main():
         mode=args.mode,
     )
 
-    if args.regime == "all":
-        runner.run_comparative_benchmark()
-    elif args.regime == "hpa":
-        runner.reset_state_for_hpa()
-        runner.run_regime("Standard-HPA")
-    elif args.regime == "agentic":
-        runner.reset_state_for_agentic()
-        runner.run_regime("Agentic-Autoscaler")
+    try:
+        if args.regime == "all":
+            runner.run_comparative_benchmark()
+        elif args.regime == "hpa":
+            runner.reset_state_for_hpa()
+            runner.run_regime("Standard-HPA")
+        elif args.regime == "agentic":
+            runner.reset_state_for_agentic()
+            runner.run_regime("Agentic-Autoscaler")
+    finally:
+        runner.cleanup()
 
 
 if __name__ == "__main__":
