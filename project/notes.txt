@@ -161,7 +161,7 @@
 			# 3. (Optinal) Execute live comparative benchmark runner against the cluster (Locust drives live traffic to target endpoints)
 			make evaluation-run
 
-			# 4a. Verify epic7 acceptance criteria end-to-end
+			# 4a. Verify epic7 acceptance criteria end-to-end in 8 mins
 			make verify-evaluation
 
 

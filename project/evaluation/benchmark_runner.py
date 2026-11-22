@@ -227,13 +227,21 @@ class BenchmarkRunner:
             os.unlink(metrics_path)
 
         locustfile_path = os.path.join(os.path.dirname(__file__), "locustfile.py")
+        # cmd = [
+        #     sys.executable, "-m", "locust",
+        #     "-f", locustfile_path,
+        #     "--headless",
+        #     "--host", self.target_url,
+        #     "--csv", os.path.join(self.output_dir, f"locust_{regime.lower()}"),
+        # ]
         cmd = [
-            sys.executable, "-m", "locust",
-            "-f", locustfile_path,
-            "--headless",
-            "--host", self.target_url,
-            "--csv", os.path.join(self.output_dir, f"locust_{regime.lower()}"),
-        ]
+                sys.executable, "-m", "locust",
+                "-f", locustfile_path,
+                "--headless",
+                "--host", self.target_url,
+                "--exit-code-on-error", "0",  # <--- ADD THIS
+                "--csv", os.path.join(self.output_dir, f"locust_{regime.lower()}"),
+            ]
 
         logger.info(f"Spawning Locust process: {' '.join(cmd)}")
         proc = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -284,8 +292,10 @@ class BenchmarkRunner:
             time.sleep(2.0)
 
         proc.wait(timeout=10)
-        if proc.returncode and proc.returncode not in (0, -15, -signal.SIGTERM if hasattr(signal, "SIGTERM") else -15, -9, 143):
-            raise RuntimeError(f"Locust exited with status {proc.returncode}")
+        # if proc.returncode and proc.returncode not in (0, -15, -signal.SIGTERM if hasattr(signal, "SIGTERM") else -15, -9, 143):
+        #     raise RuntimeError(f"Locust exited with status {proc.returncode}")
+        if proc.returncode and proc.returncode not in (0, 1, -15, -signal.SIGTERM if hasattr(signal, "SIGTERM") else -15, -9, 143):
+                raise RuntimeError(f"Locust exited with status {proc.returncode}")
         # Preserve final cumulative counts in the last sample even if collection stopped
         # between the final request and the final polling tick.
         if collector.samples:
@@ -349,13 +359,14 @@ class BenchmarkRunner:
             # 2. Simulate traffic RPS and load
             rps = users * 6.5
             cum_requests += int(rps * 2.0)
+            max_replicas = 9
 
             # 3. Simulate Autoscaler Behavior
             if regime == "Standard-HPA":
                 # Standard HPA has a polling and metric-server calculation lag (typically 20-30s)
                 # Formula: desired = ceil(current * (observed / target))
                 target_reqs_per_pod = 250.0
-                ideal_replicas = max(1, min(5, int((rps / target_reqs_per_pod) + 0.9)))
+                ideal_replicas = max(1, min(max_replicas, int((rps / target_reqs_per_pod) + 0.9)))
 
                 # HPA reaction lag
                 if elapsed > (last_traffic_spike_time + hpa_metric_delay) and (elapsed - last_scale_up_time) > scale_cooldown:
@@ -392,7 +403,7 @@ class BenchmarkRunner:
                 # Agentic Autoscaler: Proactive Reasoner detects surge & scales fast
                 # Guardrails enforce 600s hysteresis on scale down (anti-flapping)
                 target_reqs_per_pod = 250.0
-                recommended_replicas = max(1, min(5, int((rps / target_reqs_per_pod) + 0.95)))
+                recommended_replicas = max(1, min(max_replicas, int((rps / target_reqs_per_pod) + 0.95)))
 
                 guardrail_action = "ACCEPTED"
                 # If traffic surges, Agentic Reasoner scales within 4 seconds

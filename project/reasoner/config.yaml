@@ -19,6 +19,9 @@ providers:
     model_name: "openai/gpt-oss-120b"
   gemini:
     model_name: "gemini-1.5-flash"
+  ollama:
+    model_name: "llama3.2:3b"
+    base_url: "http://localhost:11434"
   mock:
     model_name: "deterministic-heuristic"
 

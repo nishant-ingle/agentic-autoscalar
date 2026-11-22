@@ -252,6 +252,74 @@ var _ = Describe("Deterministic Guardrail Pipeline", func() {
 			Expect(result.TargetReplicas).To(Equal(int32(4)))
 			Expect(result.Action).To(Equal(guardrails.ActionScaleUp))
 		})
+
+		It("should reject scale-up operation within the ScaleUpCooldown window", func() {
+			lastScale := now.Add(-10 * time.Second) // Scaled 10s ago
+			input := guardrails.PipelineInput{
+				ProposedReplicas:    4,
+				CurrentReplicas:     2,
+				MinReplicas:         1,
+				MaxReplicas:         5,
+				LastScaleTime:       &lastScale,
+				CooldownPeriod:      60 * time.Second,
+				ScaleUpCooldown:     15 * time.Second,
+				ScaleDownHysteresis: 0,
+				Now:                 now,
+			}
+
+			result := pipeline.Evaluate(input)
+			Expect(result.PassedUnmodified).To(BeFalse())
+			Expect(result.PrimaryDisposition).To(Equal(guardrails.DispositionRejected))
+			Expect(result.TargetReplicas).To(Equal(int32(2)))
+			Expect(result.Action).To(Equal(guardrails.ActionMaintain))
+			Expect(result.Interceptions).To(HaveLen(1))
+			Expect(result.Interceptions[0].GuardrailName).To(Equal("CooldownRateLimiting"))
+			Expect(result.Interceptions[0].Reason).To(ContainSubstring("Scale-up from 2 to 4 rejected"))
+		})
+
+		It("should allow scale-up after ScaleUpCooldown expires even if standard CooldownPeriod has not", func() {
+			lastScale := now.Add(-20 * time.Second) // Scaled 20s ago (> 15s ScaleUpCooldown, < 60s CooldownPeriod)
+			input := guardrails.PipelineInput{
+				ProposedReplicas:    4,
+				CurrentReplicas:     2,
+				MinReplicas:         1,
+				MaxReplicas:         5,
+				LastScaleTime:       &lastScale,
+				CooldownPeriod:      60 * time.Second,
+				ScaleUpCooldown:     15 * time.Second,
+				ScaleDownHysteresis: 0,
+				Now:                 now,
+			}
+
+			result := pipeline.Evaluate(input)
+			Expect(result.PassedUnmodified).To(BeTrue())
+			Expect(result.PrimaryDisposition).To(Equal(guardrails.DispositionAccepted))
+			Expect(result.TargetReplicas).To(Equal(int32(4)))
+			Expect(result.Action).To(Equal(guardrails.ActionScaleUp))
+		})
+
+		It("should enforce standard CooldownPeriod on scale-down even when ScaleUpCooldown is active", func() {
+			lastScale := now.Add(-20 * time.Second) // Scaled 20s ago (> 15s ScaleUpCooldown, < 60s CooldownPeriod)
+			input := guardrails.PipelineInput{
+				ProposedReplicas:    2,
+				CurrentReplicas:     4,
+				MinReplicas:         1,
+				MaxReplicas:         5,
+				LastScaleTime:       &lastScale,
+				CooldownPeriod:      60 * time.Second,
+				ScaleUpCooldown:     15 * time.Second,
+				ScaleDownHysteresis: 0,
+				Now:                 now,
+			}
+
+			result := pipeline.Evaluate(input)
+			Expect(result.PassedUnmodified).To(BeFalse())
+			Expect(result.PrimaryDisposition).To(Equal(guardrails.DispositionRejected))
+			Expect(result.TargetReplicas).To(Equal(int32(4)))
+			Expect(result.Action).To(Equal(guardrails.ActionMaintain))
+			Expect(result.Interceptions[0].Reason).To(ContainSubstring("Scale-down from 4 to 2 rejected"))
+		})
+
 	})
 
 	Context("Sanitization and Boundary Edge Cases", func() {

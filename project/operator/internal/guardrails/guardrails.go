@@ -58,6 +58,7 @@ type PipelineInput struct {
 	LastScaleUpTime     *time.Time
 	LastScaleDownTime   *time.Time
 	CooldownPeriod      time.Duration
+	ScaleUpCooldown     time.Duration // Scale-Up cooldown (default 15s) <-- ADD THIS
 	ScaleDownHysteresis time.Duration
 	Now                 time.Time
 }
@@ -214,6 +215,19 @@ func (g *GuardrailPipeline) Evaluate(input PipelineInput) PipelineResult {
 	// -------------------------------------------------------------------------
 	if candidateReplicas != currentReplicas {
 		cooldown := input.CooldownPeriod
+		actionLabel := "Scaling"
+
+		// Use aggressive 15s cooldown for scale-up, conservative cooldown for scale-down
+		// Use dedicated scale-up cooldown when configured, otherwise fall back to CooldownPeriod
+		if candidateReplicas > currentReplicas {
+			actionLabel = "Scale-up"
+			if input.ScaleUpCooldown > 0 {
+				cooldown = input.ScaleUpCooldown
+			}
+		} else if candidateReplicas < currentReplicas {
+			actionLabel = "Scale-down"
+		}
+
 		if cooldown > 0 && input.LastScaleTime != nil && !input.LastScaleTime.IsZero() {
 			elapsed := now.Sub(*input.LastScaleTime)
 			if elapsed < cooldown {
@@ -225,8 +239,9 @@ func (g *GuardrailPipeline) Evaluate(input PipelineInput) PipelineResult {
 					OriginalValue: candidateReplicas,
 					EnforcedValue: currentReplicas,
 					Reason: fmt.Sprintf(
-						"Scaling from %d to %d rejected: prior scaling event occurred %s ago (cooldown period is %s; cooldown remaining %s)",
-						currentReplicas, candidateReplicas, elapsed.Round(time.Second), cooldown.Round(time.Second), remaining.Round(time.Second),
+						"%s from %d to %d rejected: prior scaling event occurred %s ago (cooldown period is %s; cooldown remaining %s)",
+						actionLabel, currentReplicas, candidateReplicas, elapsed.Round(time.Second),
+						cooldown.Round(time.Second), remaining.Round(time.Second),
 					),
 				}
 				result.Interceptions = append(result.Interceptions, record)

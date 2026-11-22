@@ -254,6 +254,7 @@ func (r *AgenticAutoscalerReconciler) Reconcile(ctx context.Context, req ctrl.Re
 		LastScaleUpTime:     lastScaleUpTime,
 		LastScaleDownTime:   lastScaleDownTime,
 		CooldownPeriod:      time.Duration(cooldownPeriod) * time.Second,
+		ScaleUpCooldown:     15 * time.Second, // <-- ADD THIS: fast 15s scale-up reaction
 		ScaleDownHysteresis: time.Duration(scaleDownHysteresis) * time.Second,
 		Now:                 time.Now(),
 	}
@@ -469,7 +470,7 @@ func (r *AgenticAutoscalerReconciler) collectTelemetry(
 		}
 	}
 	cpuQuery := fmt.Sprintf(
-		`sum(rate(container_cpu_usage_seconds_total{namespace="%s",pod=~"%s-.*",container!="",container!="POD"}[2m])) * 1000`,
+		`sum(rate(container_cpu_usage_seconds_total{namespace="%s",pod=~"%s-.*",container!="",container!="POD"}[30s])) * 1000`,
 		ns, workloadName,
 	)
 	if cpuMillis, ok := promQuery(cpuQuery); ok && cpuMillis > 0 {
@@ -480,14 +481,14 @@ func (r *AgenticAutoscalerReconciler) collectTelemetry(
 	}
 
 	// --- HTTP requests per second ---
-	rpsQuery := fmt.Sprintf(`sum(rate(workload_http_requests_total{namespace="%s"}[1m]))`, ns)
+	rpsQuery := fmt.Sprintf(`sum(rate(workload_http_requests_total{namespace="%s"}[30s]))`, ns)
 	if rps, ok := promQuery(rpsQuery); ok {
 		payload.HTTPRequestsPerSecond = rps
 	}
 
 	// --- P99 latency (ms) ---
 	latQuery := fmt.Sprintf(
-		`histogram_quantile(0.99, sum(rate(workload_http_request_duration_seconds_bucket{namespace="%s"}[1m])) by (le)) * 1000`,
+		`histogram_quantile(0.99, sum(rate(workload_http_request_duration_seconds_bucket{namespace="%s"}[30s])) by (le)) * 1000`,
 		ns,
 	)
 	if lat, ok := promQuery(latQuery); ok && lat > 0 {

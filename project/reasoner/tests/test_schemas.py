@@ -10,7 +10,7 @@ def test_valid_cluster_metrics_payload():
         workload_name="target-workload",
         current_replicas=2,
         min_replicas=1,
-        max_replicas=5,
+        max_replicas=9,
         cpu_utilization_percent=78.5,
         memory_utilization_percent=55.0,
         http_requests_per_second=240.0,
@@ -28,7 +28,7 @@ def test_invalid_replica_bounds_rejected():
             namespace="workload-system",
             workload_name="target-workload",
             current_replicas=2,
-            min_replicas=5,
+            min_replicas=9,
             max_replicas=2,  # max < min
             cpu_utilization_percent=50.0,
             memory_utilization_percent=50.0,
@@ -45,7 +45,7 @@ def test_negative_metrics_rejected():
             workload_name="target-workload",
             current_replicas=-1,  # negative current replicas
             min_replicas=1,
-            max_replicas=5,
+            max_replicas=9,
             cpu_utilization_percent=50.0,
             memory_utilization_percent=50.0,
             http_requests_per_second=10.0,

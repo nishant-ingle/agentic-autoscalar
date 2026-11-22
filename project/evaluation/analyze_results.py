@@ -23,10 +23,11 @@ logger = logging.getLogger("AnalyzeResults")
 class EvaluationAnalyzer:
     """Analyzes benchmark metrics datasets and generates comparative reports and figures."""
 
-    def __init__(self, hpa_csv: str, agentic_csv: str, output_dir: str):
+    def __init__(self, hpa_csv: str, agentic_csv: str, output_dir: str, synthetic_demo: bool = False):
         self.hpa_csv = hpa_csv
         self.agentic_csv = agentic_csv
         self.output_dir = output_dir
+        self.synthetic_demo = synthetic_demo
         os.makedirs(output_dir, exist_ok=True)
 
         self.df_hpa = pd.read_csv(hpa_csv)
@@ -38,6 +39,10 @@ class EvaluationAnalyzer:
         if any(len(values) != 1 for values in modes_by_dataset) or modes_by_dataset[0] != modes_by_dataset[1]:
             raise ValueError("HPA and Agentic datasets must each have one matching benchmark_mode.")
         self.benchmark_modes = next(iter(modes_by_dataset[0]))
+
+    def _chart_title(self, title: str) -> str:
+        """Marks illustrative figures so they cannot be mistaken for measurements."""
+        return f"SYNTHETIC DEMO — {title}" if self.synthetic_demo else title
 
     def calculate_metrics(self) -> Dict:
         """Computes comparative quantitative metrics across both regimes."""
@@ -166,7 +171,7 @@ class EvaluationAnalyzer:
         # 500ms SLA violation boundary
         ax.axhline(y=500.0, color="#D90429", linestyle=":", linewidth=1.5, label="SLA Violation Threshold (500ms)")
 
-        ax.set_title("Response Latency Over Time: Standard HPA vs Agentic Autoscaler", fontsize=13, fontweight="bold", pad=12)
+        ax.set_title(self._chart_title("Response Latency Over Time: Standard HPA vs Agentic Autoscaler"), fontsize=13, fontweight="bold", pad=12)
         ax.set_xlabel("Elapsed Time (seconds)", fontsize=11)
         ax.set_ylabel("Latency (milliseconds)", fontsize=11)
         ax.grid(True, linestyle="--", alpha=0.5)
@@ -181,6 +186,7 @@ class EvaluationAnalyzer:
 
     def plot_replicas_vs_load(self) -> str:
         """Chart 2: Dual-axis plot of active users/load vs target deployment replicas."""
+        max_replicas = 9
         fig, ax1 = plt.subplots(figsize=(10, 5.5), dpi=200)
 
         t = self.df_hpa["elapsed_seconds"]
@@ -197,10 +203,11 @@ class EvaluationAnalyzer:
         # ax2.step(t, self.df_hpa["current_replicas"], label="Standard HPA Replicas", color="#E63946", linewidth=2.2, where="post", alpha=0.7, linestyle="--")
         # ax2.step(self.df_agentic["elapsed_seconds"], self.df_agentic["current_replicas"], label="Agentic Autoscaler Replicas", color="#2A9D8F", linewidth=2.4, where="post", alpha=0.7)
         ax2.set_ylabel("Target Deployment Pod Replicas", color="#1D3557", fontsize=11)
-        ax2.set_ylim(0, 6)
+        # ax2.set_ylim(0, 6)
+        ax2.set_ylim(0, max_replicas + 1)
 
         ax1.set_xlabel("Elapsed Time (seconds)", fontsize=11)
-        ax1.set_title("Scaling Dynamics: Replicas vs Traffic Surge (HPA vs Agentic)", fontsize=13, fontweight="bold", pad=12)
+        ax1.set_title(self._chart_title("Scaling Dynamics: Replicas vs Traffic Surge (HPA vs Agentic)"), fontsize=13, fontweight="bold", pad=12)
         ax1.grid(True, linestyle="--", alpha=0.4)
 
         # Combine legends
@@ -233,7 +240,7 @@ class EvaluationAnalyzer:
             ax.grid(True, axis="y", linestyle="--", alpha=0.4)
             ax.bar_label(bars, padding=3)
 
-        fig.suptitle("Benchmark Summary: HPA vs Agentic Autoscaler", fontsize=13, fontweight="bold")
+        fig.suptitle(self._chart_title("Benchmark Summary: HPA vs Agentic Autoscaler"), fontsize=13, fontweight="bold")
         out_path = os.path.join(self.output_dir, "sla_flapping_comparison.png")
         plt.tight_layout()
         plt.savefig(out_path)
@@ -265,7 +272,7 @@ class EvaluationAnalyzer:
                         xytext=(0, 3), textcoords="offset points",
                         ha="center", va="bottom", fontweight="bold")
 
-        ax.set_title("Agentic Autoscaler: Sampled Guardrail Status", fontsize=12, fontweight="bold", pad=12)
+        ax.set_title(self._chart_title("Agentic Autoscaler: Sampled Guardrail Status"), fontsize=12, fontweight="bold", pad=12)
         ax.set_ylabel("Status Samples", fontsize=10)
         ax.grid(True, axis="y", linestyle="--", alpha=0.4)
         plt.xticks(rotation=15, ha="right")
@@ -282,7 +289,8 @@ class EvaluationAnalyzer:
         metrics = self.calculate_metrics()
         report_path = os.path.join(self.output_dir, "evaluation_report.md")
 
-        report_content = f"""# Benchmark Report: Agentic Autoscaler vs. Standard Kubernetes HPA
+        evidence_label = "SYNTHETIC DEMO — illustrative scenario; not captured benchmark data" if self.synthetic_demo else "Captured benchmark measurements"
+        report_content = f"""# {evidence_label}: Agentic Autoscaler vs. Standard Kubernetes HPA
 
 **Benchmark Experiment ID:** `AUTOSCALE-701-EXP`  
 **Benchmark mode(s):** `{self.benchmark_modes}`  
@@ -293,7 +301,7 @@ class EvaluationAnalyzer:
 
 ## 1. Executive Summary
 
-This report compares the captured measurements for the **Agentic Kubernetes Autoscaler** and the native **Standard Kubernetes Horizontal Pod Autoscaler (HPA)**. Simulation-mode results are produced by the harness model and do not demonstrate live cluster behavior.
+This report compares {"an illustrative, constructed scenario" if self.synthetic_demo else "the captured measurements"} for the **Agentic Kubernetes Autoscaler** and the native **Standard Kubernetes Horizontal Pod Autoscaler (HPA)**. {"Every value in this bundle is synthetic and must not be presented as an observed benchmark result." if self.synthetic_demo else "Simulation-mode results are produced by the harness model and do not demonstrate live cluster behavior."}
 
 Positive latency/SLA deltas indicate lower values under Agentic Autoscaler; negative values indicate higher values. Reaction time is calculated from sampled load and replica data.
 
@@ -306,7 +314,7 @@ Positive latency/SLA deltas indicate lower values under Agentic Autoscaler; nega
 | **Mean P99 Latency** | `{metrics['hpa']['p99_mean_ms']} ms` | `{metrics['agentic']['p99_mean_ms']} ms` | **{(metrics['hpa']['p99_mean_ms'] - metrics['agentic']['p99_mean_ms']) / max(0.1, metrics['hpa']['p99_mean_ms']) * 100:.1f}%** |
 | **Peak P99 Latency (ms)** | `{metrics['hpa']['p99_max_ms']}` | `{metrics['agentic']['p99_max_ms']}` | **{metrics['delta']['p99_peak_reduction_pct']}% relative improvement** |
 | **Total SLA Violations (>500ms)** | `{metrics['hpa']['sla_violations']}` | `{metrics['agentic']['sla_violations']}` | **{metrics['delta']['sla_violation_reduction_pct']}% relative reduction** |
-| **SLA Violation Rate** | `{metrics['hpa']['sla_violation_rate_pct']}%` | `{metrics['agentic']['sla_violation_rate_pct']}%` | **Measured rate from captured request counters** |
+| **SLA Violation Rate** | `{metrics['hpa']['sla_violation_rate_pct']}%` | `{metrics['agentic']['sla_violation_rate_pct']}%` | **{"Derived from the illustrative scenario" if self.synthetic_demo else "Measured rate from captured request counters"}** |
 | **Scaling Reaction Time** | `{metrics['hpa']['reaction_time_seconds']} s` | `{metrics['agentic']['reaction_time_seconds']} s` | **Ratio: {metrics['delta']['reaction_time_speedup_x']}x HPA / Agentic** |
 | **Pod Flapping (sampled transitions)** | `{metrics['hpa']['flapping_events']}` | `{metrics['agentic']['flapping_events']}` | **Observed from replica samples** |
 | **Guardrail Status Transitions** | `N/A` | `{metrics['agentic']['guardrail_interceptions']}` | **Minimum observed; repeated identical actions cannot be distinguished** |
@@ -316,7 +324,7 @@ Positive latency/SLA deltas indicate lower values under Agentic Autoscaler; nega
 ## 3. Benchmark Visualizations
 
 ### Figure 1: Response Latency Over Time (P99 & P50)
-The chart shows the captured latency samples for both runs. Interpret it in light of the benchmark mode and telemetry availability.
+The chart shows {"constructed illustrative values" if self.synthetic_demo else "the captured latency samples"} for both runs. Interpret it in light of the benchmark mode and telemetry availability.
 
 ![Latency Over Time](latency_over_time.png)
 
@@ -365,12 +373,14 @@ def main():
     parser.add_argument("--hpa-csv", default="project/evaluation/results/hpa_metrics.csv")
     parser.add_argument("--agentic-csv", default="project/evaluation/results/agentic_metrics.csv")
     parser.add_argument("--output-dir", default="project/evaluation/results")
+    parser.add_argument("--synthetic-demo", action="store_true", help="Label charts and report as an illustrative synthetic scenario.")
 
     args = parser.parse_args()
     analyzer = EvaluationAnalyzer(
         hpa_csv=args.hpa_csv,
         agentic_csv=args.agentic_csv,
         output_dir=args.output_dir,
+        synthetic_demo=args.synthetic_demo,
     )
     metrics = analyzer.calculate_metrics()
     logger.info(f"Calculated Metrics: {json.dumps(metrics, indent=2)}")

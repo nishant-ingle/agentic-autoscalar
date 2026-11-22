@@ -11,7 +11,7 @@ async def test_reasoning_graph_scale_up():
         workload_name="target-workload",
         current_replicas=2,
         min_replicas=1,
-        max_replicas=5,
+        max_replicas=9,
         cpu_utilization_percent=92.0,  # Far exceeds 65% target
         memory_utilization_percent=60.0,
         http_requests_per_second=350.0,
@@ -45,7 +45,7 @@ async def test_reasoning_graph_scale_down():
         workload_name="target-workload",
         current_replicas=4,
         min_replicas=1,
-        max_replicas=5,
+        max_replicas=9,
         cpu_utilization_percent=15.0,  # Very low CPU
         memory_utilization_percent=20.0,
         http_requests_per_second=10.0,
@@ -78,7 +78,7 @@ async def test_reasoning_graph_maintain():
         workload_name="target-workload",
         current_replicas=2,
         min_replicas=1,
-        max_replicas=5,
+        max_replicas=9,
         cpu_utilization_percent=64.0,  # Right at the 65% target
         memory_utilization_percent=45.0,
         http_requests_per_second=120.0,

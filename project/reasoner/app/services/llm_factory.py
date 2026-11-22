@@ -49,6 +49,7 @@ def get_chat_model(
             logger.warning("GROQ_API_KEY not found; falling back to heuristic engine.")
             return None
         try:
+            api_key = api_key.strip()
             from langchain_groq import ChatGroq
             groq_kwargs = dict(
                 model_name=model_name or "openai/gpt-oss-120b",
@@ -80,6 +81,20 @@ def get_chat_model(
         except ImportError:
             logger.warning("langchain-google-genai not installed; falling back to heuristic engine.")
             return None
+    elif provider == "ollama":
+            try:
+                from langchain_ollama import ChatOllama
+                base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+                return ChatOllama(
+                    model=model_name or "llama3.2:3b",
+                    base_url=base_url,
+                    temperature=temperature,
+                    format="json",     # <--- Native JSON mode (no per-token GBNF grammar tax)
+                    num_ctx=1024,      # <--- Small context buffer for maximum GPU cache speed
+                )
+            except ImportError:
+                logger.warning("langchain-ollama not installed; falling back to heuristic engine.")
+                return None
 
     logger.warning("Unrecognized provider '%s'; using deterministic heuristic fallback.", provider)
     return None

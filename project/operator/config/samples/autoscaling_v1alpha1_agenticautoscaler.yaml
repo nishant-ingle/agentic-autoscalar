@@ -12,7 +12,7 @@ spec:
     name: target-workload
     apiVersion: apps/v1
   minReplicas: 1
-  maxReplicas: 5
+  maxReplicas: 9
   pollingIntervalSeconds: 15
   cooldownPeriodSeconds: 60
   scaleDownHysteresisSeconds: 600

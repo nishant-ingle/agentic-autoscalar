@@ -260,7 +260,7 @@ Both regimes were benchmarked under identical cluster resources, workload limits
 | **Target Microservice** | Go 1.22 Gin REST API (`target-workload` in namespace `workload-system`) |
 | **Resource Requests** | `cpu: 100m` (0.1 vCPU core), `memory: 128Mi` |
 | **Resource Limits** | `cpu: 500m` (0.5 vCPU core), `memory: 512Mi` |
-| **Scaling Boundaries** | `minReplicas: 1`, `maxReplicas: 5` (identical in both `hpa.yaml` and `agenticautoscaler.yaml`) |
+| **Scaling Boundaries** | `minReplicas: 1`, `maxReplicas: 9` (identical in both `hpa.yaml` and `agenticautoscaler.yaml`) |
 | **Target Metric Threshold** | `targetCPUUtilization: 70%` (reactive target for HPA, fallback target for Agentic) |
 | **Traffic Load Profile** | Headless Locust 7-stage `StepAndSpikeShape`: Baseline (10 users) → Step 1 (30 users) → Step 2 (60 users) → Sudden Flash-Crowd Spike (150 users @ 50 spawn/s) → Post-Spike Sustain (100 users) → Sharp Step-Down (20 users) → Idle (5 users) |
 | **Simulated Workload Tasks** | `/api/workload?rounds=15000&delay_ms=20` (70% weight), `/api/load/cpu?duration_ms=600&concurrency=2` (20% weight), `/healthz` (10% weight) |

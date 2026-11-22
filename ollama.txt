@@ -1,0 +1,9 @@
+
+    # If using launchctl / Ollama app:
+    launchctl setenv OLLAMA_HOST "0.0.0.0"
+    
+    # Or if running from terminal:
+    OLLAMA_HOST=0.0.0.0:11434 ollama serve
+
+  After modifying the files, rebuild and deploy the in-cluster reasoner:
+    make reasoner-deploy

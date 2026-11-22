@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     # Provider settings
     # llm_provider: str = "openai"
     # llm_model: str = "gpt-4o-mini"
+    # llm_provider: str = "ollama"
+    # llm_model: str = "llama3.2:3b"
     llm_provider: str = "groq"
     llm_model: str = "openai/gpt-oss-120b"
     llm_temperature: float = 0.1
