@@ -4,6 +4,9 @@
 #   title: clear incident or runbook title
 #   scenario: operational scenario classification
 #   content: full incident context, root causes, symptoms, and scaling remediations
+# Guidance: These records are synthetic retrieval context, not measurements or policy.
+# Always use min_replicas and max_replicas from the live request as hard bounds.
+# The intended deployment range is 1-11 replicas; records must not override runtime bounds.
 
 incidents:
   - id: "INC-CPU-SPIKE-001"
@@ -12,9 +15,9 @@ incidents:
     content: >
       Incident INC-CPU-SPIKE-001: Target service experienced sudden 4x traffic surge due to marketing campaign.
       CPU utilization spiked from 25% to 92%, causing request queuing, thread pool starvation, and p99 latency to rise above 1800ms.
-      Root Cause: Native Kubernetes HPA reacted with a 60-second delay due to metrics scraping intervals.
-      Remediation & Action: Proactively scale up replica count immediately by 2.5x (e.g. from 2 to 5 replicas).
-      Cooldown Window: Maintain scaled replica count for minimum 5 minutes to prevent flapping before considering scale down.
+      Likely Cause: A rapid arrival-rate increase exceeded warm serving capacity; CPU saturation and rising latency confirmed pressure.
+      Remediation & Action: Recommend a bounded scale-up only when current CPU, P99 latency, or request-rate telemetry confirms sustained pressure. Choose a conservative integer target within the live min_replicas and max_replicas; never apply a fixed multiplier from this example.
+      Safety: The controller owns cooldown and hysteresis. Do not prescribe a conflicting duration here. At the maximum bound, report that capacity is capped and surface the need for workload or cluster capacity investigation.
 
   - id: "INC-MEM-LEAK-002"
     title: "Slow Heap Growth Leading to OOMKills During Moderate Load"
@@ -23,9 +26,9 @@ incidents:
       Incident INC-MEM-LEAK-002: Service pods encountered repeated OOMKilled events under persistent moderate traffic (300 RPS).
       Memory metrics showed linear climb exceeding 85% limit without subsequent garbage collection release.
       Root Cause: Cache retention bug preventing eviction of expired session payloads.
-      Remediation & Action: Scaling horizontally does not fix memory leak permanently but temporarily relieves memory pressure.
-      Recommended Action: Scale replicas from N to N+2 to distribute memory load while scheduling rolling restarts of aging pods.
-      Constraint: Flag memory leak signature to prevent aggressive downscaling.
+      Remediation & Action: Horizontal scaling may reduce request load per pod only when the leak is workload-dependent; it does not repair a per-process leak and can increase total cluster memory use.
+      Recommended Action: Use observed memory together with CPU, P99 latency, request rate, and error rate. If the deployment is under memory pressure, avoid scale-down, preserve service capacity within the live bounds, and alert for leak diagnosis, cache correction, or controlled restart.
+      Constraint: Do not infer queueing or leak rate from a single memory sample. The reasoner payload has average memory utilization but no memory trend or OOM counter; treat those as unknown unless separately supplied.
 
   - id: "INC-FLAP-OSC-003"
     title: "Aggressive Metric Oscillation and Rapid HPA Flapping"
@@ -34,8 +37,8 @@ incidents:
       Incident INC-FLAP-OSC-003: Target microservice entered a destructive flapping state, scaling between 2 and 10 replicas every 90 seconds.
       Symptom: Cold container startup overhead aggravated request latency; subsequent scale-down occurred before pods became ready.
       Root Cause: Insufficient hysteresis cooldown period configured on scale-down behavior.
-      Remediation & Action: Enforce a strict hysteresis window. Reject scale-down recommendations within 10 minutes of any scale-up event.
-      Stabilization: Keep replica target steady at median load recommendation until metrics plateau for at least 3 consecutive scrape cycles.
+      Remediation & Action: Avoid reversing direction on a transient sample. Recommend scale-down only when the current request shows sustained low demand and healthy latency and error rate; the controller's configured hysteresis and cooldown are authoritative.
+      Stabilization: The payload is a point-in-time snapshot and does not include a history of scrape cycles or previous scaling actions. Do not claim that a plateau or cooldown was observed unless the controller provides that history.
 
   - id: "INC-DEP-LATENCY-004"
     title: "Downstream Database Connection Exhaustion Causing Upstream Latency"
@@ -44,8 +47,8 @@ incidents:
       Incident INC-DEP-LATENCY-004: HTTP response times elevated to 3200ms while CPU utilization remained under 30%.
       Naive autoscalers failed to trigger because CPU was low, while concurrent request count climbed drastically.
       Root Cause: Postgres connection pool reached 100% capacity due to slow unindexed analytical queries.
-      Remediation & Action: Do not scale target replicas excessively, as more replicas will open additional connections and worsen DB lock contention.
-      Recommended Action: Hold target replicas constant, activate rate-limiting guardrails, and trigger circuit breaker.
+      Remediation & Action: High latency with low CPU does not by itself prove a database bottleneck. If dependency saturation is independently confirmed, avoid aggressive replica growth because more pods can increase connection pressure; prioritize connection limits, query diagnosis, rate limiting, and circuit breaking.
+      Scaling Guidance: The provided telemetry has no database pool or dependency health fields. Do not assume those conditions from CPU, memory, RPS, P99, or error rate alone. Keep the current target unless available telemetry supports a bounded change.
 
   - id: "INC-BATCH-BURST-005"
     title: "Periodic Scheduled Cron Batch Processing Ingestion Spike"
@@ -54,5 +57,54 @@ incidents:
       Incident INC-BATCH-BURST-005: Every hour at minute :00, asynchronous worker queues experience an influx of 10,000 ingestion tasks.
       Latency temporarily spikes for 3 minutes before naturally returning to baseline without intervention.
       Root Cause: Synchronous hourly batch cron triggers.
-      Remediation & Action: Moderate step scale-up (+1 to +2 replicas) 2 minutes before the top of the hour, rather than massive reactive scale-out.
-      Post-incident note: Differentiate burst traffic from persistent traffic via telemetry rate-of-change derivatives.
+      Remediation & Action: This scenario is relevant only when the target deployment itself processes the batch workload and a recurring schedule is supplied to the controller. The current reasoner payload has no schedule, queue, or time-series derivative, so it cannot safely pre-scale two minutes in advance from this record alone.
+      Scaling Guidance: When a measured burst is present, use the live CPU, memory, RPS, P99, and error-rate snapshot to recommend a bounded integer target. Do not scale an API deployment for a separate worker queue.
+
+  - id: "INC-QUEUE-BACKLOG-006"
+    title: "Worker Queue Backlog Growing Faster Than Consumers Can Drain It"
+    scenario: "Sustained asynchronous backlog with delayed completion times"
+    content: >
+      Incident INC-QUEUE-BACKLOG-006: The message queue grew from 4,000 to 48,000 pending jobs over 12 minutes while API request latency stayed near its normal baseline.
+      Consumer utilization was above 90%, queue age exceeded 8 minutes, and downstream error rates remained low.
+      Root Cause: A sustained increase in job arrivals exceeded the processing capacity of the worker pool; the API tier was not the bottleneck.
+      Remediation & Action: This guidance applies only if the autoscaled Deployment is the queue consumer. Queue depth, oldest-message age, and drain rate are not fields in the current reasoner payload, so this system cannot use them unless they are added to telemetry. Do not convert this record into a replica recommendation based on unavailable signals.
+      Constraint: Never scale an API Deployment in response to a worker-only backlog. Protect downstream services with concurrency limits and validate queue metrics through a separate observed signal before using them.
+
+  - id: "INC-ROLLOUT-READY-007"
+    title: "Deployment Rollout Reduced Ready Capacity During Traffic Growth"
+    scenario: "Temporary capacity loss caused by slow pod readiness"
+    content: >
+      Incident INC-ROLLOUT-READY-007: During a rolling deployment, desired replicas increased from 6 to 8 but only 4 pods were ready for 75 seconds.
+      Request queue depth and p95 latency rose during the readiness gap, while CPU on the ready pods exceeded 80%.
+      Root Cause: New pods required a lengthy cache warmup and the rollout maxUnavailable setting allowed too many old pods to terminate early.
+      Remediation & Action: Treat a rollout as a possible cause of reduced serving capacity, but the current reasoner payload does not include ready-pod count, rollout status, or schedulable cluster capacity. Do not assert those facts from desired/current replica counts alone. Alert the deployment operator to inspect rollout health and readiness.
+      Constraint: Recommend only within the runtime replica bounds and do not assume a scale-up will schedule successfully. The controller must report or observe readiness and rollout state before using them in a capacity estimate.
+
+  - id: "INC-RETRY-STORM-008"
+    title: "Retry Storm Amplified Load After a Partial Dependency Outage"
+    scenario: "Feedback-driven traffic amplification and elevated error rate"
+    content: >
+      Incident INC-RETRY-STORM-008: A dependency returned intermittent 503 responses. Client retries raised inbound request volume by roughly 2.8x, error rate exceeded 12%, and p99 latency passed 2 seconds.
+      CPU utilization climbed above 85%, but dependency saturation worsened as the service added more concurrent calls.
+      Root Cause: Unbounded retries without exponential backoff or a retry budget amplified a downstream outage.
+      Remediation & Action: Elevated error rate with high CPU or latency may justify a bounded scale-up, but retries and dependency saturation can make extra replicas harmful. Recommend retry budgets, backoff, concurrency limits, and circuit breaking as service-level mitigations; do not claim the autoscaler can apply them.
+      Constraint: Dependency health and per-pod concurrency are not in the current telemetry payload. Use error rate as a caution signal, avoid aggressive jumps, and respect live min_replicas/max_replicas.
+
+  - id: "INC-COLDSTART-009"
+    title: "Cold Starts Caused Latency Spikes After Abrupt Scale-Out"
+    scenario: "New replicas take time to become useful serving capacity"
+    content: >
+      Incident INC-COLDSTART-009: A sudden traffic increase triggered scale-out from 3 to 9 pods. New pods reported ready quickly, but p95 latency remained elevated for 2 minutes while caches and connection pools warmed.
+      CPU on new pods was uneven and request distribution favored the established replicas.
+      Root Cause: Readiness indicated process availability but did not represent warm cache or stable serving capacity; scale-out was too abrupt for the workload.
+      Remediation & Action: New desired replicas may not immediately become ready, but the current reasoner payload does not expose pod age, readiness, or cache warmup. Recommend checking rollout and readiness telemetry before attributing persistent latency to cold starts.
+      Constraint: Do not claim that additional desired replicas are serving capacity without ready-pod data. Let the controller's configured cooldown and hysteresis govern scale-down.
+
+  - id: "INC-METRICS-GAP-010"
+    title: "Missing Utilization Samples Produced Erratic Scaling Recommendations"
+    scenario: "Telemetry gaps and stale autoscaler inputs"
+    content: >
+      Incident INC-METRICS-GAP-010: A monitoring gap can make CPU, memory, request rate, latency, or error-rate observations missing or stale. The reasoner payload currently requires numeric values and has no per-signal freshness metadata, so stale values cannot be reliably distinguished from fresh values inside this model.
+      Root Cause: A decision was made without validating telemetry freshness and completeness.
+      Remediation & Action: Validate scrape freshness before constructing the reasoner request. If required signals are missing or stale, the collector/controller should use its explicit safe fallback and preserve the last known safe replica target; do not invent a numeric reading or infer that traffic is idle.
+      Constraint: The runtime request's min_replicas and max_replicas remain hard bounds. Any fallback scale-up must be bounded and auditable; do not scale down based on missing data.
