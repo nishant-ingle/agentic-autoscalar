@@ -53,9 +53,13 @@
 	[t1: go/gin dummy app to simulate workload]
 		make app-deploy
 		make app-logs
+		# Add prom as data source in grafana
+		# Add dashboard from project/monitoring
+		# install metrics-server, see readme
 
 		local-test:
 			make app-port-forward
+
 			make app-test-traffic
 
 	[t2: k8s operator]
@@ -175,6 +179,7 @@
 
 			# 5. Generate and view final evaluation report & charts
 			make evaluation-analyze
+			make evaluation-extract-logs
 			cat evaluation/results/evaluation_report.md
 			open evaluation/results/latency_over_time.png
 

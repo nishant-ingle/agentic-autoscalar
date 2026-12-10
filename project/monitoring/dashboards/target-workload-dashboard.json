@@ -41,12 +41,12 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "kube_deployment_status_replicas_available{namespace=\"workload-system\", deployment=\"target-workload\"} or vector(2)",
+          "expr": "kube_deployment_status_replicas_available{namespace=\"workload-system\", deployment=\"target-workload\"} or count(up{namespace=\"workload-system\", app=\"target-workload\"} == 1)",
           "legendFormat": "Available Replicas"
         },
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
-          "expr": "kube_deployment_spec_replicas{namespace=\"workload-system\", deployment=\"target-workload\"} or vector(2)",
+          "expr": "kube_deployment_spec_replicas{namespace=\"workload-system\", deployment=\"target-workload\"} or count(up{namespace=\"workload-system\", app=\"target-workload\"})",
           "legendFormat": "Desired Replicas"
         }
       ]
@@ -188,6 +188,42 @@
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "kube_pod_container_resource_limits{namespace=\"workload-system\", container=\"target-service\", resource=\"memory\"} or vector(536870912)",
           "legendFormat": "Limit Threshold (512Mi)"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "showPoints": "auto",
+            "spanNulls": true
+          },
+          "decimals": 0,
+          "min": 0,
+          "unit": "short"
+        }
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 17 },
+      "id": 6,
+      "title": "Live Target Workload Pods (Prometheus & cAdvisor)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "count(up{namespace=\"workload-system\", app=\"target-workload\"} == 1)",
+          "legendFormat": "Ready/Scraped Pods (Prometheus up)"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "count(count by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"workload-system\", container=\"target-service\"}[1m]) >= 0))",
+          "legendFormat": "Active Containers (cAdvisor)"
         }
       ]
     }

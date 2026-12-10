@@ -290,7 +290,7 @@ class EvaluationAnalyzer:
         report_path = os.path.join(self.output_dir, "evaluation_report.md")
 
         evidence_label = "SYNTHETIC DEMO — illustrative scenario; not captured benchmark data" if self.synthetic_demo else "Captured benchmark measurements"
-        report_content = f"""# {evidence_label}: Agentic Autoscaler vs. Standard Kubernetes HPA
+        report_content = f"""# Benchmark Report — {evidence_label}: Agentic Autoscaler vs. Standard Kubernetes HPA
 
 **Benchmark Experiment ID:** `AUTOSCALE-701-EXP`  
 **Benchmark mode(s):** `{self.benchmark_modes}`  

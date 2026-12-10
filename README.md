@@ -91,7 +91,7 @@ An asynchronous **FastAPI** service powered by a **LangGraph** state machine.
 
 ### 3. Model Context Protocol Server (`project/mcp-server`)
 Implements Anthropic's **Model Context Protocol (MCP)** to expose standardized, read-only operational tools:
-- `get_cluster_metrics`: Current CPU/memory utilization and replica states.
+- `get_cluster_metrics`: Deployment replica states and pod lifecycle details.
 - `query_prometheus_range`: Time-series Prometheus queries.
 - `fetch_recent_logs`: Scrapes stdout logs for active error signatures and stack traces.
 - Enforces strict read-only execution sandboxing at the protocol boundary.
@@ -147,12 +147,26 @@ Deploys Prometheus Operator, Grafana, and the Go/Gin target microservice:
 ```bash
 make deploy
 ```
+
+### 2. Ensure Kubernetes Metrics Server is Available
+The autoscaler reads pod CPU and memory usage from the Kubernetes Metrics API (`metrics.k8s.io`). Check whether it is already available:
+```bash
+kubectl top nodes
+kubectl top pods -n workload-system
+```
+If these commands report that Metrics API is unavailable, install Metrics Server using the upstream release manifest:
+```bash
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+kubectl rollout status deployment/metrics-server -n kube-system
+```
+Then retry `kubectl top`. Some local Kubernetes distributions require Metrics Server kubelet TLS settings to be adjusted; use the distribution's documented local-cluster configuration if the rollout is ready but `kubectl top` reports a certificate error.
+
 Open local tunnels to Grafana (port 3000), Prometheus (port 9090), and Target Service (port 8080):
 ```bash
 make port-forward
 ```
 
-### 2. Run and Deploy the Kubernetes Operator
+### 3. Run and Deploy the Kubernetes Operator
 Install CRDs and run the Go controller:
 ```bash
 # Test and deploy CRD + Operator
@@ -166,7 +180,7 @@ make operator-apply-sample
 make operator-logs
 ```
 
-### 3. Start the AI Reasoner & MCP Server
+### 4. Start the AI Reasoner & MCP Server
 ```bash
 # MCP Server (Port 8001)
 make mcp-test
@@ -177,7 +191,7 @@ make reasoner-test
 make reasoner-run
 ```
 
-### 4. Initialize Operational Memory (pgvector RAG)
+### 5. Initialize Operational Memory (pgvector RAG)
 ```bash
 # Seed synthetic SRE incident runbooks and embeddings
 make rag-seed
@@ -186,14 +200,14 @@ make rag-seed
 make rag-verify
 ```
 
-### 5. Deterministic Guardrail Verification
+### 6. Deterministic Guardrail Verification
 Execute the automated test suite verifying anti-flapping hysteresis, replica bounds, and fallback triggers:
 ```bash
 make guardrails-test
 make verify-guardrails
 ```
 
-### 6. Run Comparative Evaluation Benchmark (Epic 7)
+### 7. Run Comparative Evaluation Benchmark (Epic 7)
 Execute automated comparative load testing and generate publication-grade performance charts:
 ```bash
 # Run 15 unit and integration tests

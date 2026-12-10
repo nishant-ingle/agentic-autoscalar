@@ -40,3 +40,24 @@ async def test_evaluate_scaling_mcp_endpoint():
         assert data["action"] == "SCALE_UP"
         assert data["target_replicas"] > 2
         assert "target_replicas" in data
+
+
+@pytest.mark.asyncio
+async def test_evaluate_scaling_mcp_accepts_unavailable_cpu():
+    payload = {
+        "workload_name": "target-workload",
+        "namespace": "workload-system",
+        "current_replicas": 2,
+        "min_replicas": 1,
+        "max_replicas": 10,
+        "cpu_utilization_percent": None,
+        "memory_utilization_percent": 55.0,
+        "http_requests_per_second": 320.0,
+        "http_p99_latency_ms": 110.0,
+        "error_rate_percent": 0.05,
+    }
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.post("/evaluate-scaling-mcp", json=payload)
+        assert resp.status_code == 200
+        assert "target_replicas" in resp.json()

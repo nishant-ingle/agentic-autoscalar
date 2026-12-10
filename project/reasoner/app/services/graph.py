@@ -22,6 +22,7 @@ _SYSTEM_PROMPT = (
     "1. Strictly enforce target_replicas between min_replicas and max_replicas inclusive.\n"
     "2. If CPU utilization > target CPU or P99 latency > threshold, scale up to prevent degraded user experience.\n"
     "3. If CPU is significantly underutilized (< 40% of target) and traffic is idle, scale down conservatively by at least 1 replica to conserve infrastructure resources.\n"
+    "When CPU telemetry is unavailable, do not infer CPU is zero or make CPU-based scaling decisions; use latency, errors, throughput, and bounds.\n"
     "4. If telemetry is balanced within healthy operational bounds, maintain current replicas.\n"
     "5. Consult retrieved SRE runbooks: incorporate operational heuristics, cooldown advice, or failure mode caveats into your reasoning.\n"
     "6. Provide rigorous analytical reasoning explaining the quantitative driver behind your decision."
@@ -43,6 +44,10 @@ def _build_messages(state: "ReasonerState"):
     payload = state["payload"]
     analysis = state.get("analysis", {})
     target_cpu = state.get("target_cpu", 65.0)
+    cpu_observed = (
+        f"{payload.cpu_utilization_percent:.1f}%"
+        if payload.cpu_utilization_percent is not None else "unavailable"
+    )
     rag_context = state.get("rag_context") or []
     rag_text = "\n".join(
         f"- [Runbook {doc.get('title')} (Distance: {doc.get('distance')})]: {doc.get('content')}"
@@ -54,7 +59,7 @@ def _build_messages(state: "ReasonerState"):
         f"Current Replicas: {payload.current_replicas}\n"
         f"Allowed Range: [{payload.min_replicas}, {payload.max_replicas}]\n"
         f"Target CPU Utilization: {target_cpu}%\n"
-        f"Observed CPU Utilization: {payload.cpu_utilization_percent:.1f}%\n"
+        f"Observed CPU Utilization: {cpu_observed}\n"
         f"Observed Memory Utilization: {payload.memory_utilization_percent:.1f}%\n"
         f"Observed Throughput (RPS): {payload.http_requests_per_second:.1f}\n"
         f"Observed P99 Latency: {payload.http_p99_latency_ms:.1f}ms\n"
@@ -82,24 +87,30 @@ def analyze_telemetry_node(state: ReasonerState) -> Dict[str, Any]:
     target_cpu = state.get("target_cpu", 65.0)
     latency_thresh = state.get("latency_threshold_ms", 250.0)
 
-    cpu_ratio = payload.cpu_utilization_percent / target_cpu if target_cpu > 0 else 1.0
+    cpu_available = payload.cpu_utilization_percent is not None
+    cpu_ratio = (
+        payload.cpu_utilization_percent / target_cpu
+        if cpu_available and target_cpu > 0 else None
+    )
     latency_breach = payload.http_p99_latency_ms > latency_thresh
     high_error_rate = payload.error_rate_percent > 2.0
 
     existing_analysis = state.get("analysis") or {}
     analysis = {
         **existing_analysis,
-        "cpu_ratio": round(cpu_ratio, 2),
-        "is_cpu_high": payload.cpu_utilization_percent > (target_cpu * 1.15),
-        "is_cpu_low": payload.cpu_utilization_percent < (target_cpu * 0.40),
+        "cpu_ratio": round(cpu_ratio, 2) if cpu_ratio is not None else None,
+        "is_cpu_available": cpu_available,
+        "is_cpu_high": cpu_available and payload.cpu_utilization_percent > (target_cpu * 1.15),
+        "is_cpu_low": cpu_available and payload.cpu_utilization_percent < (target_cpu * 0.40),
         "is_latency_critical": latency_breach,
         "is_error_critical": high_error_rate,
-        "urgency": "HIGH" if (latency_breach or high_error_rate or cpu_ratio > 1.4) else "NORMAL"
+        "urgency": "HIGH" if (latency_breach or high_error_rate or (cpu_ratio is not None and cpu_ratio > 1.4)) else "NORMAL"
     }
 
     # Query pgvector for operational incident memory matching current telemetry symptoms
     query_str = (
-        f"Workload: {payload.workload_name}. CPU: {payload.cpu_utilization_percent:.1f}%, "
+        f"Workload: {payload.workload_name}. CPU: "
+        f"{f'{payload.cpu_utilization_percent:.1f}%' if cpu_available else 'unavailable'}, "
         f"P99 latency: {payload.http_p99_latency_ms:.1f}ms, Error rate: {payload.error_rate_percent:.1f}%, "
         f"Throughput: {payload.http_requests_per_second:.1f} RPS."
     )
@@ -200,11 +211,11 @@ def fallback_node(state: ReasonerState) -> Dict[str, Any]:
         fallback_reason = f"Safety fallback engaged ({errors[0]})"
 
     logger.warning(
-        "⚠ [DEFAULTED TO HARDCODED VALUES] Fallback Reason: '%s' | Workload: %s/%s | CPU: %.1f%% | Latency: %.1fms",
+        "⚠ [DEFAULTED TO HARDCODED VALUES] Fallback Reason: '%s' | Workload: %s/%s | CPU: %s | Latency: %.1fms",
         fallback_reason,
         payload.namespace,
         payload.workload_name,
-        payload.cpu_utilization_percent,
+        f"{payload.cpu_utilization_percent:.1f}%" if payload.cpu_utilization_percent is not None else "unavailable",
         payload.http_p99_latency_ms
     )
 

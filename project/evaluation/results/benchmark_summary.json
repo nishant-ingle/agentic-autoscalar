@@ -1,24 +1,24 @@
 {
   "hpa": {
-    "p99_mean_ms": 862.98,
-    "p99_max_ms": 1307.56,
-    "sla_violations": 6075,
-    "sla_violation_rate_pct": 23.35,
-    "reaction_time_seconds": 117.5,
+    "p99_mean_ms": 960.83,
+    "p99_max_ms": 1351.01,
+    "sla_violations": 6187,
+    "sla_violation_rate_pct": 25.61,
+    "reaction_time_seconds": 116.8,
     "flapping_events": 0
   },
   "agentic": {
-    "p99_mean_ms": 1350.82,
-    "p99_max_ms": 3537.81,
-    "sla_violations": 6989,
-    "sla_violation_rate_pct": 36.97,
-    "reaction_time_seconds": 119.0,
+    "p99_mean_ms": 943.97,
+    "p99_max_ms": 1592.41,
+    "sla_violations": 6481,
+    "sla_violation_rate_pct": 27.42,
+    "reaction_time_seconds": 119.4,
     "flapping_events": 0,
     "guardrail_interceptions": 2
   },
   "delta": {
-    "p99_peak_reduction_pct": -170.6,
-    "sla_violation_reduction_pct": -15.0,
+    "p99_peak_reduction_pct": -17.9,
+    "sla_violation_reduction_pct": -4.8,
     "reaction_time_speedup_x": 1.0
   }
 }

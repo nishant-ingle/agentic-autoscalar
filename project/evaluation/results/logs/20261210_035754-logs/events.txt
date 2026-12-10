@@ -1,0 +1,161 @@
+LAST SEEN   TYPE      REASON                    OBJECT                                         MESSAGE
+8m7s        Normal    Scheduled                 pod/target-workload-d6b55bb6b-4m692            Successfully assigned workload-system/target-workload-d6b55bb6b-4m692 to orbstack
+3m7s        Normal    Scheduled                 pod/target-workload-d6b55bb6b-kwwbp            Successfully assigned workload-system/target-workload-d6b55bb6b-kwwbp to orbstack
+30m         Normal    Scheduled                 pod/target-workload-d6b55bb6b-zsjn9            Successfully assigned workload-system/target-workload-d6b55bb6b-zsjn9 to orbstack
+3m22s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-zknrz            Successfully assigned workload-system/target-workload-d6b55bb6b-zknrz to orbstack
+7m5s        Normal    Scheduled                 pod/target-workload-d6b55bb6b-7svt9            Successfully assigned workload-system/target-workload-d6b55bb6b-7svt9 to orbstack
+8m42s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-bzrtl            Successfully assigned workload-system/target-workload-d6b55bb6b-bzrtl to orbstack
+8m7s        Normal    Scheduled                 pod/target-workload-d6b55bb6b-ll48b            Successfully assigned workload-system/target-workload-d6b55bb6b-ll48b to orbstack
+8m24s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-k6qcn            Successfully assigned workload-system/target-workload-d6b55bb6b-k6qcn to orbstack
+8m24s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-7hc4q            Successfully assigned workload-system/target-workload-d6b55bb6b-7hc4q to orbstack
+3m7s        Normal    Scheduled                 pod/target-workload-d6b55bb6b-m5rzt            Successfully assigned workload-system/target-workload-d6b55bb6b-m5rzt to orbstack
+7m6s        Normal    Scheduled                 pod/target-workload-d6b55bb6b-lfmm6            Successfully assigned workload-system/target-workload-d6b55bb6b-lfmm6 to orbstack
+3m42s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-n4jsz            Successfully assigned workload-system/target-workload-d6b55bb6b-n4jsz to orbstack
+3m42s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-pmf6g            Successfully assigned workload-system/target-workload-d6b55bb6b-pmf6g to orbstack
+8m24s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-q5h8s            Successfully assigned workload-system/target-workload-d6b55bb6b-q5h8s to orbstack
+3m7s        Normal    Scheduled                 pod/target-workload-d6b55bb6b-fjj52            Successfully assigned workload-system/target-workload-d6b55bb6b-fjj52 to orbstack
+8m24s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-65clx            Successfully assigned workload-system/target-workload-d6b55bb6b-65clx to orbstack
+6m50s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-l8jlm            Successfully assigned workload-system/target-workload-d6b55bb6b-l8jlm to orbstack
+6m50s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-gs42m            Successfully assigned workload-system/target-workload-d6b55bb6b-gs42m to orbstack
+7m21s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-wd7mb            Successfully assigned workload-system/target-workload-d6b55bb6b-wd7mb to orbstack
+8m42s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-272xs            Successfully assigned workload-system/target-workload-d6b55bb6b-272xs to orbstack
+7m21s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-xqh75            Successfully assigned workload-system/target-workload-d6b55bb6b-xqh75 to orbstack
+7m6s        Normal    Scheduled                 pod/target-workload-d6b55bb6b-z4d9w            Successfully assigned workload-system/target-workload-d6b55bb6b-z4d9w to orbstack
+3m7s        Normal    Scheduled                 pod/target-workload-d6b55bb6b-hstbg            Successfully assigned workload-system/target-workload-d6b55bb6b-hstbg to orbstack
+3m22s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-k6sfb            Successfully assigned workload-system/target-workload-d6b55bb6b-k6sfb to orbstack
+6m50s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-bmmx9            Successfully assigned workload-system/target-workload-d6b55bb6b-bmmx9 to orbstack
+8m24s       Normal    Scheduled                 pod/target-workload-d6b55bb6b-76gps            Successfully assigned workload-system/target-workload-d6b55bb6b-76gps to orbstack
+30m         Normal    ScalingExecuted           agenticautoscaler/target-workload-autoscaler   Scaled deployment target-workload from 1 to 2 replicas (Action: SCALE_UP)
+30m         Normal    ScalingReplicaSet         deployment/target-workload                     Scaled up replica set target-workload-d6b55bb6b from 1 to 2
+30m         Normal    SuccessfulCreate          replicaset/target-workload-d6b55bb6b           Created pod: target-workload-d6b55bb6b-zsjn9
+30m         Normal    Created                   pod/target-workload-d6b55bb6b-zsjn9            Container created
+30m         Normal    Started                   pod/target-workload-d6b55bb6b-zsjn9            Container started
+30m         Normal    Pulled                    pod/target-workload-d6b55bb6b-zsjn9            Container image "target-service:latest" already present on machine and can be accessed by the pod
+27m         Warning   GuardrailInterception     agenticautoscaler/target-workload-autoscaler   (combined from similar events): [ScaleDownHysteresis] REJECTED: proposed 1, enforced 2. Scale-down from 2 to 1 rejected: prior scale-up occurred 2m29s ago (hysteresis window is 5m0s; cooldown remaining 2m31s)
+25m         Normal    Killing                   pod/target-workload-d6b55bb6b-zsjn9            Stopping container target-service
+25m         Normal    SuccessfulDelete          replicaset/target-workload-d6b55bb6b           Deleted pod: target-workload-d6b55bb6b-zsjn9
+25m         Normal    ScalingReplicaSet         deployment/target-workload                     Scaled down replica set target-workload-d6b55bb6b from 2 to 1
+25m         Normal    ScalingExecuted           agenticautoscaler/target-workload-autoscaler   Scaled deployment target-workload from 2 to 1 replicas (Action: SCALE_DOWN)
+25m         Warning   GuardrailInterception     agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 2, enforced 1. Scale-up from 1 to 2 rejected: prior scaling event occurred 9s ago (cooldown period is 15s; cooldown remaining 6s)
+12m         Warning   ReasonerFallbackEngaged   agenticautoscaler/target-workload-autoscaler   Reasoner call failed (>3s timeout or error: Reasoner call failed or timed out (>15s): Post "http://reasoner-service.workload-system.svc.cluster.local:8000/evaluate-scaling": context deadline exceeded); safely engaged standard reactive HPA fallback (target 1 replicas)
+8m43s       Normal    SuccessfulCreate          replicaset/target-workload-d6b55bb6b           Created pod: target-workload-d6b55bb6b-272xs
+8m43s       Normal    SuccessfulCreate          replicaset/target-workload-d6b55bb6b           Created pod: target-workload-d6b55bb6b-bzrtl
+8m41s       Normal    Pulled                    pod/target-workload-d6b55bb6b-272xs            Container image "target-service:latest" already present on machine and can be accessed by the pod
+8m41s       Normal    Pulled                    pod/target-workload-d6b55bb6b-bzrtl            Container image "target-service:latest" already present on machine and can be accessed by the pod
+8m41s       Normal    Created                   pod/target-workload-d6b55bb6b-bzrtl            Container created
+8m41s       Normal    Created                   pod/target-workload-d6b55bb6b-272xs            Container created
+8m40s       Normal    Started                   pod/target-workload-d6b55bb6b-bzrtl            Container started
+8m40s       Normal    Started                   pod/target-workload-d6b55bb6b-272xs            Container started
+8m34s       Warning   GuardrailInterception     agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 9, enforced 3. Scale-up from 3 to 9 rejected: prior scaling event occurred 9s ago (cooldown period is 15s; cooldown remaining 6s)
+8m30s       Warning   GuardrailInterception     agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 9, enforced 3. Scale-up from 3 to 9 rejected: prior scaling event occurred 13s ago (cooldown period is 15s; cooldown remaining 2s)
+8m25s       Normal    SuccessfulCreate          replicaset/target-workload-d6b55bb6b           Created pod: target-workload-d6b55bb6b-65clx
+8m25s       Normal    SuccessfulCreate          replicaset/target-workload-d6b55bb6b           Created pod: target-workload-d6b55bb6b-76gps
+8m25s       Normal    ScalingExecuted           agenticautoscaler/target-workload-autoscaler   Scaled deployment target-workload from 3 to 8 replicas (Action: SCALE_UP)
+8m25s       Normal    SuccessfulCreate          replicaset/target-workload-d6b55bb6b           Created pod: target-workload-d6b55bb6b-q5h8s
+8m25s       Normal    SuccessfulCreate          replicaset/target-workload-d6b55bb6b           Created pod: target-workload-d6b55bb6b-k6qcn
+8m25s       Normal    ScalingReplicaSet         deployment/target-workload                     Scaled up replica set target-workload-d6b55bb6b from 3 to 8
+8m23s       Normal    Started                   pod/target-workload-d6b55bb6b-q5h8s            Container started
+8m23s       Normal    Killing                   pod/target-workload-d6b55bb6b-k6qcn            Stopping container target-service
+8m23s       Normal    Pulled                    pod/target-workload-d6b55bb6b-7hc4q            Container image "target-service:latest" already present on machine and can be accessed by the pod
+8m23s       Normal    Killing                   pod/target-workload-d6b55bb6b-bzrtl            Stopping container target-service
+8m23s       Normal    ScalingReplicaSet         deployment/target-workload                     Scaled down replica set target-workload-d6b55bb6b from 8 to 1
+8m23s       Normal    Started                   pod/target-workload-d6b55bb6b-76gps            Container started
+8m23s       Normal    Created                   pod/target-workload-d6b55bb6b-76gps            Container created
+8m23s       Normal    Pulled                    pod/target-workload-d6b55bb6b-76gps            Container image "target-service:latest" already present on machine and can be accessed by the pod
+8m23s       Normal    Killing                   pod/target-workload-d6b55bb6b-7hc4q            Stopping container target-service
+8m23s       Normal    Started                   pod/target-workload-d6b55bb6b-65clx            Container started
+8m23s       Normal    Created                   pod/target-workload-d6b55bb6b-65clx            Container created
+8m23s       Normal    Pulled                    pod/target-workload-d6b55bb6b-65clx            Container image "target-service:latest" already present on machine and can be accessed by the pod
+8m23s       Normal    Pulled                    pod/target-workload-d6b55bb6b-q5h8s            Container image "target-service:latest" already present on machine and can be accessed by the pod
+8m23s       Normal    Created                   pod/target-workload-d6b55bb6b-q5h8s            Container created
+8m23s       Normal    Started                   pod/target-workload-d6b55bb6b-7hc4q            Container started
+8m23s       Normal    Killing                   pod/target-workload-d6b55bb6b-272xs            Stopping container target-service
+8m23s       Normal    Created                   pod/target-workload-d6b55bb6b-7hc4q            Container created
+8m23s       Normal    Started                   pod/target-workload-d6b55bb6b-k6qcn            Container started
+8m23s       Normal    Pulled                    pod/target-workload-d6b55bb6b-k6qcn            Container image "target-service:latest" already present on machine and can be accessed by the pod
+8m23s       Normal    Created                   pod/target-workload-d6b55bb6b-k6qcn            Container created
+8m20s       Normal    Killing                   pod/target-workload-d6b55bb6b-q5h8s            Stopping container target-service
+8m20s       Normal    Killing                   pod/target-workload-d6b55bb6b-76gps            Stopping container target-service
+8m20s       Normal    Killing                   pod/target-workload-d6b55bb6b-65clx            Stopping container target-service
+8m13s       Warning   GuardrailInterception     agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 3, enforced 1. Scale-up from 1 to 3 rejected: prior scaling event occurred 12s ago (cooldown period is 15s; cooldown remaining 3s)
+8m8s        Normal    ScalingExecuted           agenticautoscaler/target-workload-autoscaler   Scaled deployment target-workload from 1 to 3 replicas (Action: SCALE_UP)
+8m7s        Normal    ScalingReplicaSet         deployment/target-workload                     Scaled down replica set target-workload-d6b55bb6b from 3 to 1
+8m7s        Normal    Pulled                    pod/target-workload-d6b55bb6b-ll48b            Container image "target-service:latest" already present on machine and can be accessed by the pod
+8m7s        Normal    Created                   pod/target-workload-d6b55bb6b-4m692            Container created
+8m7s        Normal    Created                   pod/target-workload-d6b55bb6b-ll48b            Container created
+8m7s        Normal    Started                   pod/target-workload-d6b55bb6b-4m692            Container started
+8m7s        Normal    Pulled                    pod/target-workload-d6b55bb6b-4m692            Container image "target-service:latest" already present on machine and can be accessed by the pod
+8m7s        Normal    Killing                   pod/target-workload-d6b55bb6b-4m692            Stopping container target-service
+8m7s        Normal    Started                   pod/target-workload-d6b55bb6b-ll48b            Container started
+8m3s        Normal    Killing                   pod/target-workload-d6b55bb6b-ll48b            Stopping container target-service
+8m3s        Warning   GuardrailInterception     agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 6, enforced 3. Scale-up from 3 to 6 rejected: prior scaling event occurred 5s ago (cooldown period is 15s; cooldown remaining 10s)
+7m21s       Normal    Pulled                    pod/target-workload-d6b55bb6b-wd7mb            Container image "target-service:latest" already present on machine and can be accessed by the pod
+7m21s       Normal    Pulled                    pod/target-workload-d6b55bb6b-xqh75            Container image "target-service:latest" already present on machine and can be accessed by the pod
+7m21s       Normal    Created                   pod/target-workload-d6b55bb6b-wd7mb            Container created
+7m21s       Normal    ScalingReplicaSet         deployment/target-workload                     Scaled up replica set target-workload-d6b55bb6b from 1 to 3
+7m21s       Normal    Created                   pod/target-workload-d6b55bb6b-xqh75            Container created
+7m21s       Normal    SuccessfulRescale         horizontalpodautoscaler/target-workload-hpa    New size: 3; reason: cpu resource utilization (percentage of request) above target
+7m20s       Normal    Started                   pod/target-workload-d6b55bb6b-wd7mb            Container started
+7m20s       Normal    Started                   pod/target-workload-d6b55bb6b-xqh75            Container started
+7m6s        Normal    SuccessfulRescale         horizontalpodautoscaler/target-workload-hpa    New size: 6; reason: cpu resource utilization (percentage of request) above target
+7m5s        Normal    Started                   pod/target-workload-d6b55bb6b-z4d9w            Container started
+7m5s        Normal    Started                   pod/target-workload-d6b55bb6b-lfmm6            Container started
+7m5s        Normal    Created                   pod/target-workload-d6b55bb6b-lfmm6            Container created
+7m5s        Normal    Pulled                    pod/target-workload-d6b55bb6b-lfmm6            Container image "target-service:latest" already present on machine and can be accessed by the pod
+7m5s        Normal    Pulled                    pod/target-workload-d6b55bb6b-7svt9            Container image "target-service:latest" already present on machine and can be accessed by the pod
+7m5s        Normal    Created                   pod/target-workload-d6b55bb6b-7svt9            Container created
+7m5s        Normal    Started                   pod/target-workload-d6b55bb6b-7svt9            Container started
+7m5s        Normal    Pulled                    pod/target-workload-d6b55bb6b-z4d9w            Container image "target-service:latest" already present on machine and can be accessed by the pod
+7m5s        Normal    Created                   pod/target-workload-d6b55bb6b-z4d9w            Container created
+6m51s       Normal    SuccessfulRescale         horizontalpodautoscaler/target-workload-hpa    New size: 9; reason: cpu resource utilization (percentage of request) above target
+6m50s       Normal    Created                   pod/target-workload-d6b55bb6b-bmmx9            Container created
+6m50s       Normal    Pulled                    pod/target-workload-d6b55bb6b-gs42m            Container image "target-service:latest" already present on machine and can be accessed by the pod
+6m50s       Normal    Created                   pod/target-workload-d6b55bb6b-gs42m            Container created
+6m50s       Normal    Created                   pod/target-workload-d6b55bb6b-l8jlm            Container created
+6m50s       Normal    Pulled                    pod/target-workload-d6b55bb6b-l8jlm            Container image "target-service:latest" already present on machine and can be accessed by the pod
+6m50s       Normal    Started                   pod/target-workload-d6b55bb6b-gs42m            Container started
+6m50s       Normal    Started                   pod/target-workload-d6b55bb6b-bmmx9            Container started
+6m50s       Normal    Started                   pod/target-workload-d6b55bb6b-l8jlm            Container started
+6m50s       Normal    Pulled                    pod/target-workload-d6b55bb6b-bmmx9            Container image "target-service:latest" already present on machine and can be accessed by the pod
+5m10s       Warning   Unhealthy                 pod/postgres-6b8b4cb4d8-kfbf4                  Readiness probe failed: command timed out: "pg_isready -U agentic_autoscalar -d agentic_autoscalar_db" timed out after 1s
+4m4s        Normal    Killing                   pod/target-workload-d6b55bb6b-gs42m            Stopping container target-service
+4m4s        Normal    SuccessfulDelete          replicaset/target-workload-d6b55bb6b           (combined from similar events): Deleted pod: target-workload-d6b55bb6b-lfmm6
+4m4s        Normal    Killing                   pod/target-workload-d6b55bb6b-bmmx9            Stopping container target-service
+4m4s        Normal    ScalingReplicaSet         deployment/target-workload                     Scaled down replica set target-workload-d6b55bb6b from 9 to 1
+4m4s        Normal    Killing                   pod/target-workload-d6b55bb6b-z4d9w            Stopping container target-service
+4m4s        Normal    Killing                   pod/target-workload-d6b55bb6b-lfmm6            Stopping container target-service
+4m3s        Normal    Killing                   pod/target-workload-d6b55bb6b-7svt9            Stopping container target-service
+4m3s        Normal    Killing                   pod/target-workload-d6b55bb6b-xqh75            Stopping container target-service
+4m3s        Normal    Killing                   pod/target-workload-d6b55bb6b-wd7mb            Stopping container target-service
+4m3s        Normal    Killing                   pod/target-workload-d6b55bb6b-l8jlm            Stopping container target-service
+3m43s       Normal    ScalingExecuted           agenticautoscaler/target-workload-autoscaler   Scaled deployment target-workload from 1 to 3 replicas (Action: SCALE_UP)
+3m42s       Normal    Started                   pod/target-workload-d6b55bb6b-n4jsz            Container started
+3m42s       Normal    Created                   pod/target-workload-d6b55bb6b-n4jsz            Container created
+3m42s       Normal    Pulled                    pod/target-workload-d6b55bb6b-n4jsz            Container image "target-service:latest" already present on machine and can be accessed by the pod
+3m42s       Normal    Pulled                    pod/target-workload-d6b55bb6b-pmf6g            Container image "target-service:latest" already present on machine and can be accessed by the pod
+3m42s       Normal    Started                   pod/target-workload-d6b55bb6b-pmf6g            Container started
+3m42s       Normal    Created                   pod/target-workload-d6b55bb6b-pmf6g            Container created
+3m38s       Warning   GuardrailInterception     agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 5, enforced 3. Scale-up from 3 to 5 rejected: prior scaling event occurred 5s ago (cooldown period is 15s; cooldown remaining 10s)
+3m33s       Warning   GuardrailInterception     agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 5, enforced 3. Scale-up from 3 to 5 rejected: prior scaling event occurred 10s ago (cooldown period is 15s; cooldown remaining 5s)
+3m30s       Warning   GuardrailInterception     agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 5, enforced 3. Scale-up from 3 to 5 rejected: prior scaling event occurred 14s ago (cooldown period is 15s; cooldown remaining 1s)
+3m23s       Normal    ScalingExecuted           agenticautoscaler/target-workload-autoscaler   Scaled deployment target-workload from 3 to 5 replicas (Action: SCALE_UP)
+3m22s       Normal    Started                   pod/target-workload-d6b55bb6b-zknrz            Container started
+3m22s       Normal    Created                   pod/target-workload-d6b55bb6b-k6sfb            Container created
+3m22s       Normal    Created                   pod/target-workload-d6b55bb6b-zknrz            Container created
+3m22s       Normal    Pulled                    pod/target-workload-d6b55bb6b-zknrz            Container image "target-service:latest" already present on machine and can be accessed by the pod
+3m22s       Normal    Pulled                    pod/target-workload-d6b55bb6b-k6sfb            Container image "target-service:latest" already present on machine and can be accessed by the pod
+3m22s       Normal    Started                   pod/target-workload-d6b55bb6b-k6sfb            Container started
+3m12s       Warning   GuardrailInterception     agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 9, enforced 5. Scale-up from 5 to 9 rejected: prior scaling event occurred 11s ago (cooldown period is 15s; cooldown remaining 4s)
+3m8s        Normal    ScalingExecuted           agenticautoscaler/target-workload-autoscaler   Scaled deployment target-workload from 5 to 9 replicas (Action: SCALE_UP)
+3m6s        Normal    Created                   pod/target-workload-d6b55bb6b-kwwbp            Container created
+3m6s        Normal    Started                   pod/target-workload-d6b55bb6b-m5rzt            Container started
+3m6s        Normal    Pulled                    pod/target-workload-d6b55bb6b-fjj52            Container image "target-service:latest" already present on machine and can be accessed by the pod
+3m6s        Normal    Created                   pod/target-workload-d6b55bb6b-m5rzt            Container created
+3m6s        Normal    Pulled                    pod/target-workload-d6b55bb6b-m5rzt            Container image "target-service:latest" already present on machine and can be accessed by the pod
+3m6s        Normal    Created                   pod/target-workload-d6b55bb6b-fjj52            Container created
+3m6s        Normal    Started                   pod/target-workload-d6b55bb6b-fjj52            Container started
+3m6s        Normal    Started                   pod/target-workload-d6b55bb6b-kwwbp            Container started
+3m6s        Normal    Pulled                    pod/target-workload-d6b55bb6b-kwwbp            Container image "target-service:latest" already present on machine and can be accessed by the pod
+3m6s        Normal    Pulled                    pod/target-workload-d6b55bb6b-hstbg            Container image "target-service:latest" already present on machine and can be accessed by the pod
+3m6s        Normal    Created                   pod/target-workload-d6b55bb6b-hstbg            Container created
+3m6s        Normal    Started                   pod/target-workload-d6b55bb6b-hstbg            Container started

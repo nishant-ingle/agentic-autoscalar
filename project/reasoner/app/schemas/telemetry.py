@@ -21,8 +21,8 @@ class ClusterMetricsPayload(BaseModel):
     current_replicas: int = Field(..., ge=0, description="Current number of active replicas")
     min_replicas: int = Field(..., ge=1, description="Minimum allowed replicas")
     max_replicas: int = Field(..., ge=1, description="Maximum allowed replicas")
-    cpu_utilization_percent: float = Field(
-        ..., ge=0.0, description="Observed average CPU utilization as a percentage"
+    cpu_utilization_percent: Optional[float] = Field(
+        default=None, ge=0.0, description="Observed average CPU utilization as a percentage; null when unavailable"
     )
     memory_utilization_percent: float = Field(
         ..., ge=0.0, description="Observed average Memory utilization as a percentage"

@@ -1,4 +1,4 @@
-# Benchmark Report: Agentic Autoscaler vs. Standard Kubernetes HPA
+# Benchmark Report — Captured benchmark measurements: Agentic Autoscaler vs. Standard Kubernetes HPA
 
 **Benchmark Experiment ID:** `AUTOSCALE-701-EXP`  
 **Benchmark mode(s):** `cluster`  
@@ -19,11 +19,11 @@ Positive latency/SLA deltas indicate lower values under Agentic Autoscaler; nega
 
 | Metric Category | Standard Kubernetes HPA | Agentic Autoscaler | Relative Improvement (positive means lower under Agentic) |
 | :--- | :--- | :--- | :--- |
-| **Mean P99 Latency** | `862.98 ms` | `1350.82 ms` | **-56.5%** |
-| **Peak P99 Latency (ms)** | `1307.56` | `3537.81` | **-170.6% relative improvement** |
-| **Total SLA Violations (>500ms)** | `6075` | `6989` | **-15.0% relative reduction** |
-| **SLA Violation Rate** | `23.35%` | `36.97%` | **Measured rate from captured request counters** |
-| **Scaling Reaction Time** | `117.5 s` | `119.0 s` | **Ratio: 1.0x HPA / Agentic** |
+| **Mean P99 Latency** | `960.83 ms` | `943.97 ms` | **1.8%** |
+| **Peak P99 Latency (ms)** | `1351.01` | `1592.41` | **-17.9% relative improvement** |
+| **Total SLA Violations (>500ms)** | `6187` | `6481` | **-4.8% relative reduction** |
+| **SLA Violation Rate** | `25.61%` | `27.42%` | **Measured rate from captured request counters** |
+| **Scaling Reaction Time** | `116.8 s` | `119.4 s` | **Ratio: 1.0x HPA / Agentic** |
 | **Pod Flapping (sampled transitions)** | `0` | `0` | **Observed from replica samples** |
 | **Guardrail Status Transitions** | `N/A` | `2` | **Minimum observed; repeated identical actions cannot be distinguished** |
 

@@ -5,7 +5,7 @@
 	mcp-test mcp-run mcp-docker-build mcp-deploy mcp-logs mcp-verify verify-mcp mcp-port-forward mcp-undeploy \
 	rag-test rag-seed rag-docker-build rag-deploy rag-logs rag-verify verify-rag rag-clean-db rag-port-forward rag-undeploy \
 	guardrails-test operator-guardrails-test verify-guardrails guardrails-verify epic6-verify \
-	evaluation-test evaluation-run evaluation-analyze verify-evaluation evaluation-verify epic7-verify evaluation-hpa-apply evaluation-hpa-delete
+	evaluation-test evaluation-run evaluation-analyze verify-evaluation evaluation-verify evaluation-extract-logs epic7-verify evaluation-hpa-apply evaluation-hpa-delete
 
 NAMESPACE_WORKLOAD := workload-system
 NAMESPACE_MONITORING := monitoring
@@ -288,21 +288,36 @@ reasoner-deploy: reasoner-docker-build
 		(echo "Loading image $(REASONER_IMG) into Kind cluster '$(KIND_CLUSTER_NAME)'..." && kind load docker-image $(REASONER_IMG) --name $(KIND_CLUSTER_NAME)) || true
 	@echo "Ensuring namespace $(NAMESPACE_WORKLOAD) exists..."
 	kubectl apply -f k8s/namespace.yaml
-	@echo "Configuring in-cluster LLM credentials secret (if available in .env or environment)..."
-	@API_KEY=$$(grep -E "^GROQ_API_KEY=" ../.env .env 2>/dev/null | head -n 1 | cut -d "=" -f2- | tr -d "\"'" || true); \
-	if [ -z "$$API_KEY" ]; then API_KEY="$$GROQ_API_KEY"; fi; \
-	if [ -n "$$API_KEY" ]; then \
-		echo "Detected GROQ_API_KEY. Creating/updating Kubernetes secret 'reasoner-llm-secret' in $(NAMESPACE_WORKLOAD)..."; \
+	@echo "Configuring in-cluster LLM configuration secret from .env or environment..."
+	@ENV_FILE=""; \
+	if [ -f ../.env ]; then ENV_FILE="../.env"; elif [ -f .env ]; then ENV_FILE=".env"; fi; \
+	SECRET_ARGS=""; \
+	for KEY in LLM_PROVIDER LLM_MODEL OPENAI_API_KEY OPENAI_API_BASE GROQ_API_KEY GEMINI_API_KEY GOOGLE_API_KEY OPENROUTER_API_KEY OLLAMA_BASE_URL; do \
+		VAL=""; \
+		if [ -n "$$ENV_FILE" ]; then \
+			VAL=$$(grep -E "^$${KEY}=" "$$ENV_FILE" 2>/dev/null | head -n 1 | cut -d "=" -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$$//' -e 's/^"//' -e 's/"$$//' -e "s/^'//" -e "s/'$$//" || true); \
+		fi; \
+		if [ -z "$$VAL" ]; then eval "VAL=\$$$${KEY}"; fi; \
+		if [ "$$KEY" = "OLLAMA_BASE_URL" ] && [ -n "$$VAL" ]; then \
+			VAL=$$(echo "$$VAL" | sed -e 's|://localhost|://host.docker.internal|g' -e 's|://127\.0\.0\.1|://host.docker.internal|g'); \
+		fi; \
+		if [ -n "$$VAL" ]; then \
+			SECRET_ARGS="$$SECRET_ARGS --from-literal=$${KEY}=$$VAL"; \
+		fi; \
+	done; \
+	if [ -n "$$SECRET_ARGS" ]; then \
+		echo "Creating/updating Kubernetes secret 'reasoner-llm-secret' in $(NAMESPACE_WORKLOAD)..."; \
 		kubectl create secret generic reasoner-llm-secret \
 			--namespace $(NAMESPACE_WORKLOAD) \
-			--from-literal=GROQ_API_KEY="$$API_KEY" \
+			$$SECRET_ARGS \
 			--dry-run=client -o yaml | kubectl apply -f - ; \
 	else \
-		echo "No GROQ_API_KEY detected in .env or environment; deploying reasoner in deterministic heuristic fallback mode."; \
+		echo "No LLM configuration detected in .env or environment; deploying reasoner with default/fallback settings."; \
 	fi
 	@echo "Deploying reasoner service to cluster..."
 	kubectl apply -f k8s/reasoner-deployment.yaml
 	kubectl apply -f k8s/reasoner-service.yaml
+	kubectl rollout restart deployment/reasoner-service -n $(NAMESPACE_WORKLOAD)
 	@echo "Waiting for reasoner deployment rollout to complete..."
 	kubectl rollout status deployment/reasoner-service -n $(NAMESPACE_WORKLOAD) --timeout=90s
 	@echo "Reasoner service successfully deployed in $(NAMESPACE_WORKLOAD) namespace."
@@ -472,6 +487,9 @@ evaluation-analyze:
 		--hpa-csv evaluation/results/hpa_metrics.csv \
 		--agentic-csv evaluation/results/agentic_metrics.csv \
 		--output-dir evaluation/results
+
+evaluation-extract-logs:
+	./evaluation/extract_logs.sh
 
 verify-evaluation:
 	@chmod +x scripts/verify-evaluation.sh

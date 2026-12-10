@@ -33,20 +33,23 @@ const DefaultTimeout = 15 * time.Second
 
 // DefaultTargetCPUPercent is the standard default target CPU utilization for reactive HPA fallback.
 const DefaultTargetCPUPercent int32 = 70
+const DefaultTargetLatencyMS float64 = 250
 
 // ClusterMetricsPayload matches the FastAPI / LangGraph telemetry schema.
 type ClusterMetricsPayload struct {
-	Timestamp                string  `json:"timestamp"`
-	Namespace                string  `json:"namespace"`
-	WorkloadName             string  `json:"workload_name"`
-	CurrentReplicas          int32   `json:"current_replicas"`
-	MinReplicas              int32   `json:"min_replicas"`
-	MaxReplicas              int32   `json:"max_replicas"`
-	CPUUtilizationPercent    float64 `json:"cpu_utilization_percent"`
-	MemoryUtilizationPercent float64 `json:"memory_utilization_percent"`
-	HTTPRequestsPerSecond    float64 `json:"http_requests_per_second"`
-	HTTPP99LatencyMS         float64 `json:"http_p99_latency_ms"`
-	ErrorRatePercent         float64 `json:"error_rate_percent"`
+	Timestamp                string   `json:"timestamp"`
+	Namespace                string   `json:"namespace"`
+	WorkloadName             string   `json:"workload_name"`
+	CurrentReplicas          int32    `json:"current_replicas"`
+	MinReplicas              int32    `json:"min_replicas"`
+	MaxReplicas              int32    `json:"max_replicas"`
+	CPUUtilizationPercent    *float64 `json:"cpu_utilization_percent"`
+	CPUUtilizationSource     string   `json:"cpu_utilization_source,omitempty"`
+	CPUUtilizationObservedAt string   `json:"cpu_utilization_observed_at,omitempty"`
+	MemoryUtilizationPercent float64  `json:"memory_utilization_percent"`
+	HTTPRequestsPerSecond    float64  `json:"http_requests_per_second"`
+	HTTPP99LatencyMS         float64  `json:"http_p99_latency_ms"`
+	ErrorRatePercent         float64  `json:"error_rate_percent"`
 }
 
 // ScalingRecommendationResponse matches the FastAPI / LangGraph recommendation schema.
@@ -201,14 +204,23 @@ func (c *Client) ComputeReactiveHPA(
 	desiredReplicas := currentReplicas
 	action := "MAINTAIN"
 
-	if payload.CPUUtilizationPercent > 0 {
-		ratio := payload.CPUUtilizationPercent / float64(targetCPU)
+	if payload.CPUUtilizationPercent != nil {
+		ratio := *payload.CPUUtilizationPercent / float64(targetCPU)
 
 		// 10% tolerance band around target (0.90 <= ratio <= 1.10)
 		if math.Abs(ratio-1.0) > 0.10 {
 			computed := int32(math.Ceil(float64(currentReplicas) * ratio))
 			desiredReplicas = computed
 		}
+	}
+	latencyPressure := payload.HTTPP99LatencyMS > DefaultTargetLatencyMS
+	trafficActiveWithoutCPU := payload.CPUUtilizationPercent == nil && payload.HTTPRequestsPerSecond > 0
+	if latencyPressure && desiredReplicas <= currentReplicas {
+		desiredReplicas = currentReplicas + 1
+	}
+	// With no CPU sample, positive traffic does not imply spare capacity.
+	if trafficActiveWithoutCPU && desiredReplicas < currentReplicas {
+		desiredReplicas = currentReplicas
 	}
 
 	// Boundary clamping
@@ -234,14 +246,34 @@ func (c *Client) ComputeReactiveHPA(
 		TargetReplicas:  desiredReplicas,
 		Action:          action,
 		Reasoning: fmt.Sprintf(
-			"[FALLBACK REACTIVE HPA] Fallback engaged: %s. Replicas evaluated via reactive HPA formula (observed CPU: %.1f%%, target CPU: %d%%).",
-			failureReason, payload.CPUUtilizationPercent, targetCPU,
+			"[FALLBACK REACTIVE HPA] Fallback engaged: %s. Replicas evaluated using CPU: %s, P99 latency: %.1fms (threshold %.1fms), and traffic: %.1f RPS (CPU target: %d%%).",
+			failureReason, cpuDescription(payload.CPUUtilizationPercent), payload.HTTPP99LatencyMS, DefaultTargetLatencyMS, payload.HTTPRequestsPerSecond, targetCPU,
 		),
 		ConfidenceScore:              1.0,
-		PrimaryMetricDriver:          "CPU_UTILIZATION_REACTIVE_HPA_FALLBACK",
+		PrimaryMetricDriver:          fallbackDriver(payload, latencyPressure, trafficActiveWithoutCPU),
 		OperationalRunbooksRetrieved: 0,
 		IsFallback:                   true,
 		ModelUsed:                    "reactive-hpa-fallback",
 		Timestamp:                    time.Now().UTC().Format(time.RFC3339),
 	}
+}
+
+func fallbackDriver(payload ClusterMetricsPayload, latencyPressure, trafficActiveWithoutCPU bool) string {
+	if latencyPressure {
+		return "P99_LATENCY_REACTIVE_FALLBACK"
+	}
+	if trafficActiveWithoutCPU {
+		return "TRAFFIC_ACTIVE_CPU_UNAVAILABLE"
+	}
+	if payload.CPUUtilizationPercent == nil {
+		return "TELEMETRY_UNAVAILABLE"
+	}
+	return "CPU_UTILIZATION_REACTIVE_HPA_FALLBACK"
+}
+
+func cpuDescription(v *float64) string {
+	if v == nil {
+		return "unavailable"
+	}
+	return fmt.Sprintf("%.1f%%", *v)
 }

@@ -22,6 +22,21 @@ def test_valid_cluster_metrics_payload():
     assert payload.cpu_utilization_percent == 78.5
 
 
+def test_cpu_unavailable_is_distinct_from_measured_zero_and_serializes_as_null():
+    base = dict(
+        namespace="workload-system", workload_name="target-workload",
+        current_replicas=2, min_replicas=1, max_replicas=9,
+        memory_utilization_percent=0.0, http_requests_per_second=0.0,
+        http_p99_latency_ms=0.0,
+    )
+    unavailable = ClusterMetricsPayload(**base, cpu_utilization_percent=None)
+    measured_zero = ClusterMetricsPayload(**base, cpu_utilization_percent=0.0)
+    assert unavailable.cpu_utilization_percent is None
+    assert '"cpu_utilization_percent":null' in unavailable.model_dump_json()
+    assert measured_zero.cpu_utilization_percent == 0.0
+    assert '"cpu_utilization_percent":0.0' in measured_zero.model_dump_json()
+
+
 def test_invalid_replica_bounds_rejected():
     with pytest.raises(ValidationError) as exc_info:
         ClusterMetricsPayload(

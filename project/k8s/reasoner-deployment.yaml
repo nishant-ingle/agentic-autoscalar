@@ -23,19 +23,13 @@ spec:
         - name: reasoner
           image: reasoner-service:latest
           imagePullPolicy: IfNotPresent
+          envFrom:
+            - secretRef:
+                name: reasoner-llm-secret
+                optional: true
           env:
             - name: PORT
               value: "8000"
-            - name: LLM_PROVIDER
-              value: "groq"
-            - name: LLM_MODEL
-              value: "openai/gpt-oss-20b"
-            - name: LLM_PROVIDER2
-              value: "ollama"
-            - name: LLM_MODEL2
-              value: "llama3.2:3b"
-            - name: OLLAMA_BASE_URL
-              value: "http://host.docker.internal:11434"
             - name: MCP_SERVER_URL
               value: "http://mcp-server.workload-system.svc.cluster.local:8001/mcp"
             - name: PGHOST
@@ -52,12 +46,6 @@ spec:
               value: "true"
             - name: HF_HOME
               value: "/app/.cache/huggingface"
-            - name: GROQ_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: reasoner-llm-secret
-                  key: GROQ_API_KEY
-                  optional: true
           ports:
             - name: http-reasoner
               containerPort: 8000

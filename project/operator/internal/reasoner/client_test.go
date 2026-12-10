@@ -19,6 +19,7 @@ package reasoner_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -34,6 +35,28 @@ import (
 func TestReasoner(t *testing.T) {
 	RegisterFailHandler(Fail)
 	RunSpecs(t, "Reasoner Suite")
+}
+
+func float64Ptr(v float64) *float64 { return &v }
+
+func TestCPUUnavailableSerializesDifferentlyFromMeasuredZero(t *testing.T) {
+	var unavailable reasoner.ClusterMetricsPayload
+	zero := 0.0
+	measured := reasoner.ClusterMetricsPayload{CPUUtilizationPercent: &zero}
+	missingJSON, err := json.Marshal(unavailable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	zeroJSON, err := json.Marshal(measured)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(missingJSON, []byte(`"cpu_utilization_percent":null`)) {
+		t.Fatalf("unavailable CPU not serialized null: %s", missingJSON)
+	}
+	if !bytes.Contains(zeroJSON, []byte(`"cpu_utilization_percent":0`)) {
+		t.Fatalf("measured zero not serialized as zero: %s", zeroJSON)
+	}
 }
 
 // mockHTTPClient enables fine-grained simulation of network conditions.
@@ -58,7 +81,7 @@ var _ = Describe("Reasoner Client & Fallback Engine", func() {
 			CurrentReplicas:          2,
 			MinReplicas:              1,
 			MaxReplicas:              5,
-			CPUUtilizationPercent:    85.0,
+			CPUUtilizationPercent:    float64Ptr(85.0),
 			MemoryUtilizationPercent: 60.0,
 			HTTPRequestsPerSecond:    150.0,
 			HTTPP99LatencyMS:         45.0,
@@ -210,7 +233,7 @@ var _ = Describe("Reasoner Client & Fallback Engine", func() {
 		})
 
 		It("should calculate scale-up correctly when CPU exceeds target", func() {
-			payload.CPUUtilizationPercent = 95.0
+			payload.CPUUtilizationPercent = float64Ptr(95.0)
 			payload.CurrentReplicas = 2
 			// 95 / 70 * 2 = 2.71 -> ceil = 3
 			rec := client.ComputeReactiveHPA(payload, 70, "test")
@@ -220,7 +243,7 @@ var _ = Describe("Reasoner Client & Fallback Engine", func() {
 		})
 
 		It("should calculate scale-down correctly when CPU is well below target", func() {
-			payload.CPUUtilizationPercent = 25.0
+			payload.CPUUtilizationPercent = float64Ptr(25.0)
 			payload.CurrentReplicas = 4
 			// 25 / 70 * 4 = 1.428 -> ceil = 2
 			rec := client.ComputeReactiveHPA(payload, 70, "test")
@@ -230,7 +253,7 @@ var _ = Describe("Reasoner Client & Fallback Engine", func() {
 		})
 
 		It("should maintain replicas when CPU is within 10% tolerance band", func() {
-			payload.CPUUtilizationPercent = 72.0 // 72 / 70 = 1.028 (within 10%)
+			payload.CPUUtilizationPercent = float64Ptr(72.0) // 72 / 70 = 1.028 (within 10%)
 			payload.CurrentReplicas = 3
 			rec := client.ComputeReactiveHPA(payload, 70, "test")
 			Expect(rec.TargetReplicas).To(Equal(int32(3)))
@@ -239,11 +262,33 @@ var _ = Describe("Reasoner Client & Fallback Engine", func() {
 
 		It("should clamp to minReplicas and maxReplicas boundaries", func() {
 			// Super high CPU would suggest 20 replicas, but max is 5
-			payload.CPUUtilizationPercent = 500.0
+			payload.CPUUtilizationPercent = float64Ptr(500.0)
 			payload.CurrentReplicas = 2
 			rec := client.ComputeReactiveHPA(payload, 70, "test")
 			Expect(rec.TargetReplicas).To(Equal(int32(5)))
 			Expect(rec.Action).To(Equal("SCALE_UP"))
+		})
+
+		It("should scale up on high latency when CPU is unavailable", func() {
+			payload.CPUUtilizationPercent = nil
+			payload.CurrentReplicas = 2
+			payload.MaxReplicas = 5
+			payload.HTTPP99LatencyMS = reasoner.DefaultTargetLatencyMS + 1
+			rec := client.ComputeReactiveHPA(payload, 70, "reasoner unavailable")
+			Expect(rec.TargetReplicas).To(Equal(int32(3)))
+			Expect(rec.PrimaryMetricDriver).To(Equal("P99_LATENCY_REACTIVE_FALLBACK"))
+			Expect(rec.Reasoning).To(ContainSubstring("CPU: unavailable"))
+		})
+
+		It("should not infer spare CPU capacity from positive RPS when CPU is unavailable", func() {
+			payload.CPUUtilizationPercent = nil
+			payload.CurrentReplicas = 4
+			payload.MinReplicas = 1
+			payload.HTTPP99LatencyMS = 20
+			payload.HTTPRequestsPerSecond = 25
+			rec := client.ComputeReactiveHPA(payload, 70, "reasoner unavailable")
+			Expect(rec.TargetReplicas).To(Equal(int32(4)))
+			Expect(rec.PrimaryMetricDriver).To(Equal("TRAFFIC_ACTIVE_CPU_UNAVAILABLE"))
 		})
 	})
 })

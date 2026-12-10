@@ -20,6 +20,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -33,6 +34,8 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
+	metricsv1beta1 "k8s.io/metrics/pkg/apis/metrics/v1beta1"
+	metricsclient "k8s.io/metrics/pkg/client/clientset/versioned"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -70,6 +73,7 @@ type AgenticAutoscalerReconciler struct {
 	client.Client
 	Scheme            *runtime.Scheme
 	Recorder          record.EventRecorder
+	MetricsClient     metricsclient.Interface
 	ReasonerClient    *reasoner.Client
 	GuardrailPipeline *guardrails.GuardrailPipeline
 }
@@ -81,6 +85,8 @@ type AgenticAutoscalerReconciler struct {
 // +kubebuilder:rbac:groups=apps,resources=deployments/status,verbs=get
 // +kubebuilder:rbac:groups=apps,resources=deployments/scale,verbs=get;update;patch
 // +kubebuilder:rbac:groups="",resources=events,verbs=create;patch
+// +kubebuilder:rbac:groups="",resources=pods,verbs=get;list
+// +kubebuilder:rbac:groups=metrics.k8s.io,resources=pods,verbs=get;list
 
 // Reconcile is part of the main kubernetes reconciliation loop which aims to
 // move the current state of the cluster closer to the desired state.
@@ -409,7 +415,7 @@ func (r *AgenticAutoscalerReconciler) collectTelemetry(
 		CurrentReplicas:          specReplicas,
 		MinReplicas:              minReplicas,
 		MaxReplicas:              maxReplicas,
-		CPUUtilizationPercent:    0.0,
+		CPUUtilizationPercent:    nil,
 		MemoryUtilizationPercent: 0.0,
 		HTTPRequestsPerSecond:    0.0,
 		HTTPP99LatencyMS:         20.0,
@@ -461,34 +467,57 @@ func (r *AgenticAutoscalerReconciler) collectTelemetry(
 	workloadName := autoscaler.Spec.ScaleTargetRef.Name
 	ns := autoscaler.Namespace
 
-	// --- CPU utilization: actual millicores used vs CPU request (matches HPA behaviour) ---
-	// CPU request per pod (from deployment spec), defaulting to 100m if unset
-	cpuRequestMillis := int64(100)
-	if deployment != nil && len(deployment.Spec.Template.Spec.Containers) > 0 {
-		if req := deployment.Spec.Template.Spec.Containers[0].Resources.Requests.Cpu(); req != nil {
-			cpuRequestMillis = req.MilliValue()
+	// CPU is sourced primarily from metrics.k8s.io. A complete, fresh sample
+	// is required so missing pods can never be mistaken for zero utilization.
+	pods, podErr := r.targetPods(ctx, deployment)
+	var cpuErr error
+	metricsPodsCovered := 0
+	if podErr == nil {
+		var value float64
+		var observedAt time.Time
+		value, observedAt, metricsPodsCovered, cpuErr = metricsAPIUtilization(ctx, r.MetricsClient, ns, pods, time.Now().UTC())
+		if cpuErr == nil {
+			payload.CPUUtilizationPercent = &value
+			payload.CPUUtilizationSource = "metrics.k8s.io"
+			payload.CPUUtilizationObservedAt = observedAt.Format(time.RFC3339)
+		}
+	} else {
+		cpuErr = podErr
+	}
+	if payload.CPUUtilizationPercent == nil && podErr == nil {
+		query := fmt.Sprintf(`sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=%q,pod=~%q,container!="",container!="POD"}[1m]))`, ns, workloadName+"-.*")
+		if value, observedAt, err := prometheusCPUUtilization(ctx, client, promURL, query, pods, time.Now().UTC()); err == nil {
+			payload.CPUUtilizationPercent = &value
+			payload.CPUUtilizationSource = "prometheus"
+			payload.CPUUtilizationObservedAt = observedAt.Format(time.RFC3339)
+			metricsPodsCovered = len(pods)
+		} else {
+			cpuErr = fmt.Errorf("metrics API: %v; Prometheus fallback: %w", cpuErr, err)
 		}
 	}
-	cpuQuery := fmt.Sprintf(
-		`sum(rate(container_cpu_usage_seconds_total{namespace="%s",pod=~"%s-.*",container!="",container!="POD"}[30s])) * 1000`,
-		ns, workloadName,
-	)
-	if cpuMillis, ok := promQuery(cpuQuery); ok && cpuMillis > 0 {
-		totalRequestMillis := float64(cpuRequestMillis) * float64(specReplicas)
-		if totalRequestMillis > 0 {
-			payload.CPUUtilizationPercent = (cpuMillis / totalRequestMillis) * 100.0
-		}
+	if payload.CPUUtilizationPercent != nil {
+		log.FromContext(ctx).Info("[CPU_TELEMETRY] CPU sample collected",
+			"namespace", ns,
+			"workload", workloadName,
+			"source", payload.CPUUtilizationSource,
+			"cpuUtilizationPercent", *payload.CPUUtilizationPercent,
+			"observedAt", payload.CPUUtilizationObservedAt,
+			"targetPods", len(pods),
+			"coveredPods", metricsPodsCovered,
+		)
+	} else {
+		log.FromContext(ctx).Error(cpuErr, "CPU telemetry unavailable; passing null to reasoner", "namespace", ns, "workload", workloadName, "targetPods", len(pods), "metricsPods", metricsPodsCovered)
 	}
 
 	// --- HTTP requests per second ---
-	rpsQuery := fmt.Sprintf(`sum(rate(workload_http_requests_total{namespace="%s"}[30s]))`, ns)
+	rpsQuery := fmt.Sprintf(`sum(rate(workload_http_requests_total{namespace="%s"}[1m]))`, ns)
 	if rps, ok := promQuery(rpsQuery); ok {
 		payload.HTTPRequestsPerSecond = rps
 	}
 
 	// --- P99 latency (ms) ---
 	latQuery := fmt.Sprintf(
-		`histogram_quantile(0.99, sum(rate(workload_http_request_duration_seconds_bucket{namespace="%s"}[30s])) by (le)) * 1000`,
+		`histogram_quantile(0.99, sum(rate(workload_http_request_duration_seconds_bucket{namespace="%s"}[1m])) by (le)) * 1000`,
 		ns,
 	)
 	if lat, ok := promQuery(latQuery); ok && lat > 0 {
@@ -514,6 +543,192 @@ func (r *AgenticAutoscalerReconciler) collectTelemetry(
 	}
 
 	return payload
+}
+
+const maxCPUMetricAge = 2 * time.Minute
+
+func (r *AgenticAutoscalerReconciler) targetPods(ctx context.Context, deployment *appsv1.Deployment) ([]corev1.Pod, error) {
+	if deployment == nil || deployment.Spec.Selector == nil {
+		return nil, fmt.Errorf("target deployment or selector is unavailable")
+	}
+	selector, err := metav1.LabelSelectorAsSelector(deployment.Spec.Selector)
+	if err != nil {
+		return nil, fmt.Errorf("invalid deployment selector: %w", err)
+	}
+	var list corev1.PodList
+	if err := r.List(ctx, &list, client.InNamespace(deployment.Namespace), client.MatchingLabelsSelector{Selector: selector}); err != nil {
+		return nil, fmt.Errorf("list target pods: %w", err)
+	}
+	pods := make([]corev1.Pod, 0, len(list.Items))
+	for i := range list.Items {
+		pod := list.Items[i]
+		if pod.DeletionTimestamp == nil && pod.Status.Phase != corev1.PodFailed && pod.Status.Phase != corev1.PodSucceeded {
+			pods = append(pods, pod)
+		}
+	}
+	if len(pods) == 0 {
+		return nil, fmt.Errorf("no active target pods found")
+	}
+	return pods, nil
+}
+
+func podRequestCores(pod corev1.Pod) (float64, error) {
+	var total float64
+	for _, c := range pod.Spec.Containers {
+		q := c.Resources.Requests.Cpu()
+		if q == nil || q.Sign() <= 0 {
+			return 0, fmt.Errorf("pod %s container %s has no positive CPU request", pod.Name, c.Name)
+		}
+		total += q.AsApproximateFloat64()
+	}
+	if total <= 0 {
+		return 0, fmt.Errorf("pod %s has no CPU-requested containers", pod.Name)
+	}
+	return total, nil
+}
+
+func metricsAPIUtilization(ctx context.Context, api metricsclient.Interface, namespace string, pods []corev1.Pod, now time.Time) (float64, time.Time, int, error) {
+	if api == nil {
+		return 0, time.Time{}, 0, fmt.Errorf("Metrics API client is not configured")
+	}
+	if len(pods) == 0 {
+		return 0, time.Time{}, 0, fmt.Errorf("no target pods")
+	}
+	list, err := api.MetricsV1beta1().PodMetricses(namespace).List(ctx, metav1.ListOptions{})
+	if err != nil {
+		return 0, time.Time{}, 0, fmt.Errorf("list PodMetrics: %w", err)
+	}
+	byName := make(map[string]metricsv1beta1.PodMetrics, len(list.Items))
+	for _, m := range list.Items {
+		byName[m.Name] = m
+	}
+	var usage, requests float64
+	var oldest time.Time
+	coveredPods := 0
+	for _, pod := range pods {
+		m, ok := byName[pod.Name]
+		if !ok {
+			return 0, time.Time{}, coveredPods, fmt.Errorf("missing CPU metrics for pod %s", pod.Name)
+		}
+		stamp := m.Timestamp.Time
+		age := now.Sub(stamp)
+		if stamp.IsZero() || age > maxCPUMetricAge || age < -30*time.Second {
+			return 0, time.Time{}, coveredPods, fmt.Errorf("stale or invalid metrics timestamp for pod %s: %s", pod.Name, stamp)
+		}
+		containerUsage := make(map[string]float64, len(m.Containers))
+		for _, c := range m.Containers {
+			cpu, ok := c.Usage[corev1.ResourceCPU]
+			if !ok {
+				return 0, time.Time{}, coveredPods, fmt.Errorf("CPU usage is absent for pod %s container %s", pod.Name, c.Name)
+			}
+			containerUsage[c.Name] = cpu.AsApproximateFloat64()
+		}
+		podRequest := 0.0
+		for _, c := range pod.Spec.Containers {
+			q := c.Resources.Requests.Cpu()
+			if q == nil || q.Sign() <= 0 {
+				return 0, time.Time{}, coveredPods, fmt.Errorf("pod %s container %s has no positive CPU request", pod.Name, c.Name)
+			}
+			u, ok := containerUsage[c.Name]
+			if !ok || math.IsNaN(u) || math.IsInf(u, 0) || u < 0 {
+				return 0, time.Time{}, coveredPods, fmt.Errorf("missing/invalid CPU usage for pod %s container %s", pod.Name, c.Name)
+			}
+			usage += u
+			podRequest += q.AsApproximateFloat64()
+		}
+		requests += podRequest
+		coveredPods++
+		if oldest.IsZero() || stamp.Before(oldest) {
+			oldest = stamp
+		}
+	}
+	if requests <= 0 {
+		return 0, time.Time{}, coveredPods, fmt.Errorf("aggregate CPU requests are not positive")
+	}
+	return usage / requests * 100, oldest, coveredPods, nil
+}
+
+func prometheusCPUUtilization(ctx context.Context, httpClient *http.Client, promURL, query string, pods []corev1.Pod, now time.Time) (float64, time.Time, error) {
+	if len(pods) == 0 {
+		return 0, time.Time{}, fmt.Errorf("no target pods")
+	}
+	reqURL := fmt.Sprintf("%s/api/v1/query?query=%s", promURL, url.QueryEscape(query))
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
+	if err != nil {
+		return 0, time.Time{}, err
+	}
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		return 0, time.Time{}, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return 0, time.Time{}, fmt.Errorf("Prometheus returned %s", resp.Status)
+	}
+	var data struct {
+		Status string `json:"status"`
+		Data   struct {
+			Result []struct {
+				Metric map[string]string `json:"metric"`
+				Value  []interface{}     `json:"value"`
+			} `json:"result"`
+		} `json:"data"`
+		Error string `json:"error"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&data); err != nil {
+		return 0, time.Time{}, err
+	}
+	if data.Status != "success" {
+		return 0, time.Time{}, fmt.Errorf("Prometheus query failed: %s", data.Error)
+	}
+	usageByPod := map[string]float64{}
+	var oldest time.Time
+	for _, s := range data.Data.Result {
+		pod := s.Metric["pod"]
+		if pod == "" || len(s.Value) < 2 {
+			return 0, time.Time{}, fmt.Errorf("CPU result lacks pod or sample")
+		}
+		vstr, ok := s.Value[1].(string)
+		if !ok {
+			return 0, time.Time{}, fmt.Errorf("CPU sample is not a string")
+		}
+		v, err := strconv.ParseFloat(vstr, 64)
+		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) || v < 0 {
+			return 0, time.Time{}, fmt.Errorf("invalid CPU sample for pod %s", pod)
+		}
+		ts, ok := s.Value[0].(float64)
+		if !ok {
+			return 0, time.Time{}, fmt.Errorf("CPU sample lacks timestamp")
+		}
+		stamp := time.UnixMilli(int64(ts * 1000))
+		if now.Sub(stamp) > maxCPUMetricAge || now.Sub(stamp) < -30*time.Second {
+			return 0, time.Time{}, fmt.Errorf("stale Prometheus CPU sample for pod %s", pod)
+		}
+		usageByPod[pod] += v
+		if oldest.IsZero() || stamp.Before(oldest) {
+			oldest = stamp
+		}
+	}
+	var totalUsage, totalRequests float64
+	for _, pod := range pods {
+		v, ok := usageByPod[pod.Name]
+		if !ok {
+			return 0, time.Time{}, fmt.Errorf("Prometheus CPU series missing target pod %s", pod.Name)
+		}
+		r, err := podRequestCores(pod)
+		if err != nil {
+			return 0, time.Time{}, err
+		}
+		totalUsage += v
+		totalRequests += r
+	}
+	if totalRequests <= 0 {
+		return 0, time.Time{}, fmt.Errorf("aggregate CPU requests are not positive")
+	}
+	if oldest.IsZero() {
+		return 0, time.Time{}, fmt.Errorf("Prometheus CPU query returned no samples")
+	}
+	return totalUsage / totalRequests * 100, oldest, nil
 }
 
 func timeFromMeta(t *metav1.Time) *time.Time {

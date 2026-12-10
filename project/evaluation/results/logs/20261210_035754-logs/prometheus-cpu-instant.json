@@ -1,0 +1,55 @@
+{
+  "captured_at": 1796871476.8268511,
+  "queries": {
+    "cpu_rate_controller_selector": {
+      "query": "sum(rate(container_cpu_usage_seconds_total{namespace=\"workload-system\",pod=~\"target-workload-.*\",container!=\"\",container!=\"POD\"}[1m])) * 1000",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": []
+        }
+      }
+    },
+    "cpu_rate_by_pod": {
+      "query": "sum by (pod,container) (rate(container_cpu_usage_seconds_total{namespace=\"workload-system\",pod=~\"target-workload-.*\"}[1m]))",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": []
+        }
+      }
+    },
+    "cpu_raw_by_pod": {
+      "query": "container_cpu_usage_seconds_total{namespace=\"workload-system\",pod=~\"target-workload-.*\"}",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": []
+        }
+      }
+    },
+    "cpu_request_by_pod": {
+      "query": "kube_pod_container_resource_requests{namespace=\"workload-system\",pod=~\"target-workload-.*\",resource=\"cpu\",unit=\"core\"}",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": []
+        }
+      }
+    },
+    "cpu_container_inventory": {
+      "query": "count by (pod,container) (container_cpu_usage_seconds_total{namespace=\"workload-system\",pod=~\"target-workload-.*\"})",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": []
+        }
+      }
+    }
+  }
+}
