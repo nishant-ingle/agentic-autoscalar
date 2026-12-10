@@ -6,9 +6,15 @@ from pydantic_settings import BaseSettings
 
 # Automatically locate and load the root repository .env. A provider-specific
 # local file is a convenient fallback for development when .env is absent.
-REPO_ROOT = Path(__file__).resolve().parents[3]
-ENV_FILE_PATH = find_dotenv() or str(REPO_ROOT / ".env.groq")
-if not Path(ENV_FILE_PATH).exists():
+# The container copies this module to /app/app/config.py, so a fixed
+# ``parents[3]`` lookup is not valid there. Search ancestors defensively.
+module_path = Path(__file__).resolve()
+groq_env_path = next(
+    (parent / ".env.groq" for parent in module_path.parents if (parent / ".env.groq").is_file()),
+    None,
+)
+ENV_FILE_PATH = find_dotenv() or (str(groq_env_path) if groq_env_path else "")
+if ENV_FILE_PATH and not Path(ENV_FILE_PATH).exists():
     ENV_FILE_PATH = ""
 if ENV_FILE_PATH:
     load_dotenv(ENV_FILE_PATH)

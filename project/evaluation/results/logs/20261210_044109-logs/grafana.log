@@ -1,3 +1,0 @@
-logger=infra.usagestats t=2026-12-10T03:27:25.222779461Z level=info msg="Usage stats are ready to report"
-logger=cleanup t=2026-12-10T03:35:58.736242823Z level=info msg="Completed cleanup jobs" duration=40.255028ms
-logger=plugins.update.checker t=2026-12-10T03:36:04.347233522Z level=info msg="Update check succeeded" duration=359.438832ms

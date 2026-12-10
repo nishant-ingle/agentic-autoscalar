@@ -2,7 +2,7 @@
 
 # read evaluation_report.md, hpa_metrics.csv, agentic_metrics.csv,
 # latency_over_time.png, replicas_vs_load.png, and
-# the captured logs from /Users/nishantingle/git/agentic_autoscalar/project/evaluation/results/logs/20261210_044109-logs
+# the captured logs from /Users/nishantingle/git/agentic_autoscalar/project/evaluation/results/logs/20261210_055246-logs
 # to pinpoint what's holding the Agentic Autoscaler back.
 set -euo pipefail
 
@@ -14,7 +14,7 @@ LOG_DIR="${SCRIPT_DIR}/results/logs/${timestamp}-logs"
 mkdir -p "$LOG_DIR"
 kubectl logs -n operator-system deployment/operator-controller-manager --since="$SINCE" > "$LOG_DIR/operator.log"
 kubectl logs -n workload-system deployment/reasoner-service --since="$SINCE" > "$LOG_DIR/reasoner.log"
-kubectl logs -n workload-system deployment/mcp-server --since="$SINCE" > "$LOG_DIR/mcp.log"
+# kubectl logs -n workload-system deployment/mcp-server --since="$SINCE" > "$LOG_DIR/mcp.log"
 kubectl logs -n workload-system -l app=target-workload --since="$SINCE" --prefix > "$LOG_DIR/target-workload.log"
 kubectl get events -n workload-system --sort-by='.lastTimestamp' > "$LOG_DIR/events.txt"
 kubectl describe agenticautoscaler target-workload-autoscaler -n workload-system > "$LOG_DIR/autoscaler_status.txt" 2>&1 || true

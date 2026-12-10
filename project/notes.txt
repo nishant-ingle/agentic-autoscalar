@@ -150,7 +150,9 @@
 			make evaluation-analyze
 
 			# 4. Run the end-to-end Epic 7 acceptance verification script
+			export LOAD_PROFILE=exponential
 			make verify-evaluation
+			make evaluation-extract-logs
 
 		cluster-test (live cluster benchmarking against target-workload):
 			# 1. Ensure target workload, Prometheus, reasoner, and operator are deployed
@@ -166,7 +168,9 @@
 			make evaluation-run
 
 			# 4a. Verify epic7 acceptance criteria end-to-end in 8 mins
+			export LOAD_PROFILE=exponential
 			make verify-evaluation
+			make evaluation-extract-logs
 
 
 			# 4b. Locust UI
