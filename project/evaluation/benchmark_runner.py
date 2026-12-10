@@ -20,7 +20,7 @@ import time
 from typing import Dict, Optional
 import requests
 
-from evaluation.locustfile import StepAndSpikeShape
+from evaluation.locustfile import StepAndSpikeProfile, ExponentialTwoRampProfile
 from evaluation.metrics_collector import MetricsCollector
 
 logging.basicConfig(
@@ -47,6 +47,7 @@ class BenchmarkRunner:
         self.prometheus_url = prometheus_url
         self.output_dir = output_dir
         self.stage_duration_secs = stage_duration_secs
+        self.load_profile = os.getenv("LOAD_PROFILE", "step-spike").lower()
         self.namespace = namespace
         self.deployment_name = deployment_name
         self.mode = mode
@@ -218,9 +219,11 @@ class BenchmarkRunner:
     def _run_cluster_locust_profile(self, regime: str, collector: MetricsCollector):
         """Runs Locust against live cluster endpoints while collecting metrics."""
         self._ensure_target_accessible()
-        total_duration = self.stage_duration_secs * 7
+        profile = self._load_profile()
+        total_duration = profile.total_duration
         env = os.environ.copy()
         env["STAGE_DURATION_SECS"] = str(self.stage_duration_secs)
+        env["LOAD_PROFILE"] = self.load_profile
         metrics_path = os.path.abspath(os.path.join(self.output_dir, f"locust_{regime.lower()}_metrics.json"))
         env["LOCUST_METRICS_FILE"] = metrics_path
         if os.path.exists(metrics_path):
@@ -324,9 +327,8 @@ class BenchmarkRunner:
         1. Reactive HPA delay (~30s metrics collection delay before scaling, pod flapping on step down).
         2. Agentic Autoscaler proactive scaling (rapid scale-up on surge, hysteresis blocking scale-down).
         """
-        shape = StepAndSpikeShape()
-        shape.stage_duration = self.stage_duration_secs
-        total_duration = self.stage_duration_secs * 7
+        shape = self._load_profile()
+        total_duration = shape.total_duration
 
         current_replicas = 1
         desired_replicas = 1
@@ -345,21 +347,18 @@ class BenchmarkRunner:
             elapsed = step * 2.0
 
             # 1. Determine active users from shape
-            users = 5
-            for stage in shape.get_stages():
-                if elapsed < stage["duration"]:
-                    users = stage["users"]
-                    break
+            sample = shape.users_at(elapsed)
+            users = sample[0] if sample else 5
             # Treat the flash-crowd jump as the spike onset; earlier step loads
             # are sustained phases, not the sudden event whose HPA lag is modeled.
-            if users >= 150 and previous_users < 150:
+            if users >= int(os.getenv("PEAK_USERS", "150")) and previous_users < int(os.getenv("PEAK_USERS", "150")):
                 last_traffic_spike_time = elapsed
             previous_users = users
 
             # 2. Simulate traffic RPS and load
             rps = users * 6.5
             cum_requests += int(rps * 2.0)
-            max_replicas = 9
+            max_replicas = 13
 
             # 3. Simulate Autoscaler Behavior
             if regime == "Standard-HPA":
@@ -447,6 +446,13 @@ class BenchmarkRunner:
                 )
 
         logger.info(f"Simulation profile for {regime} finished.")
+
+    def _load_profile(self):
+        if self.load_profile == "step-spike":
+            return StepAndSpikeProfile(self.stage_duration_secs)
+        if self.load_profile == "exponential":
+            return ExponentialTwoRampProfile(self.stage_duration_secs)
+        raise ValueError(f"Unknown LOAD_PROFILE {self.load_profile!r}; choose step-spike or exponential")
 
     def run_comparative_benchmark(self) -> Dict[str, str]:
         """Runs the complete comparative benchmark across both regimes."""

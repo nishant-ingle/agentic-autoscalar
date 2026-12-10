@@ -6,13 +6,13 @@ Annotations:  <none>
 API Version:  autoscaling.autoscale.ai/v1alpha1
 Kind:         AgenticAutoscaler
 Metadata:
-  Creation Timestamp:  2026-12-10T02:54:07Z
+  Creation Timestamp:  2026-12-10T03:38:10Z
   Generation:          1
-  Resource Version:    26961
-  UID:                 b3ae5d60-cc94-4450-8614-fcfbbcb8e391
+  Resource Version:    31040
+  UID:                 c2a2b5f8-4663-4d7f-949a-82cb5b16dbc7
 Spec:
   Cooldown Period Seconds:        15
-  Max Replicas:                   9
+  Max Replicas:                   13
   Min Replicas:                   1
   Polling Interval Seconds:       15
   Prometheus URL:                 http://prometheus-server.monitoring.svc.cluster.local:80
@@ -25,48 +25,48 @@ Spec:
   Target CPU Utilization:  65
 Status:
   Conditions:
-    Last Transition Time:  2026-12-10T02:54:12Z
+    Last Transition Time:  2026-12-10T03:38:16Z
     Message:               Reasoner service responded successfully (model: gpt-4o-mini)
     Observed Generation:   1
     Reason:                ReasonerAvailable
     Status:                True
     Type:                  ReasonerHealthy
-    Last Transition Time:  2026-12-10T02:54:47Z
+    Last Transition Time:  2026-12-10T03:38:47Z
     Message:               Scaling recommendation passed all safety invariants without modification
     Observed Generation:   1
     Reason:                NoGuardrailTriggered
     Status:                False
     Type:                  GuardrailApplied
-    Last Transition Time:  2026-12-10T02:54:12Z
+    Last Transition Time:  2026-12-10T03:38:16Z
     Message:               Target deployment 'target-workload' successfully inspected
     Observed Generation:   1
     Reason:                DeploymentAvailable
     Status:                True
     Type:                  TargetFound
-    Last Transition Time:  2026-12-10T02:54:12Z
+    Last Transition Time:  2026-12-10T03:38:16Z
     Message:               AgenticAutoscaler is actively monitoring target workload metrics and replicas
     Observed Generation:   1
     Reason:                ReconciliationSuccess
     Status:                True
     Type:                  ScalingActive
-  Current Replicas:        9
-  Desired Replicas:        9
+  Current Replicas:        13
+  Desired Replicas:        13
   Fallback Engaged:        false
   Last Guardrail Action:   ACCEPTED
   Last Guardrail Reason:   Scaling recommendation passed all deterministic safety guardrails without modification.
-  Last Reconcile Time:     2026-12-10T02:57:54Z
+  Last Reconcile Time:     2026-12-10T03:41:06Z
   Last Scale Action:       MAINTAIN
-  Last Scale Time:         2026-12-10T02:54:47Z
-  Last Scale Up Time:      2026-12-10T02:54:47Z
+  Last Scale Time:         2026-12-10T03:38:47Z
+  Last Scale Up Time:      2026-12-10T03:38:47Z
   Observed Generation:     1
-  Ready Replicas:          9
+  Ready Replicas:          13
 Events:
   Type     Reason                 Age    From                           Message
   ----     ------                 ----   ----                           -------
-  Normal   ScalingExecuted        3m43s  agentic-autoscaler-controller  Scaled deployment target-workload from 1 to 3 replicas (Action: SCALE_UP)
-  Warning  GuardrailInterception  3m38s  agentic-autoscaler-controller  [CooldownRateLimiting] REJECTED: proposed 5, enforced 3. Scale-up from 3 to 5 rejected: prior scaling event occurred 5s ago (cooldown period is 15s; cooldown remaining 10s)
-  Warning  GuardrailInterception  3m33s  agentic-autoscaler-controller  [CooldownRateLimiting] REJECTED: proposed 5, enforced 3. Scale-up from 3 to 5 rejected: prior scaling event occurred 10s ago (cooldown period is 15s; cooldown remaining 5s)
-  Warning  GuardrailInterception  3m30s  agentic-autoscaler-controller  [CooldownRateLimiting] REJECTED: proposed 5, enforced 3. Scale-up from 3 to 5 rejected: prior scaling event occurred 14s ago (cooldown period is 15s; cooldown remaining 1s)
-  Normal   ScalingExecuted        3m23s  agentic-autoscaler-controller  Scaled deployment target-workload from 3 to 5 replicas (Action: SCALE_UP)
-  Warning  GuardrailInterception  3m12s  agentic-autoscaler-controller  [CooldownRateLimiting] REJECTED: proposed 9, enforced 5. Scale-up from 5 to 9 rejected: prior scaling event occurred 11s ago (cooldown period is 15s; cooldown remaining 4s)
-  Normal   ScalingExecuted        3m8s   agentic-autoscaler-controller  Scaled deployment target-workload from 5 to 9 replicas (Action: SCALE_UP)
+  Normal   ScalingExecuted        2m54s  agentic-autoscaler-controller  Scaled deployment target-workload from 1 to 4 replicas (Action: SCALE_UP)
+  Warning  GuardrailInterception  2m50s  agentic-autoscaler-controller  [CooldownRateLimiting] REJECTED: proposed 6, enforced 4. Scale-up from 4 to 6 rejected: prior scaling event occurred 5s ago (cooldown period is 15s; cooldown remaining 10s)
+  Warning  GuardrailInterception  2m45s  agentic-autoscaler-controller  [CooldownRateLimiting] REJECTED: proposed 6, enforced 4. Scale-up from 4 to 6 rejected: prior scaling event occurred 10s ago (cooldown period is 15s; cooldown remaining 5s)
+  Normal   ScalingExecuted        2m38s  agentic-autoscaler-controller  Scaled deployment target-workload from 4 to 6 replicas (Action: SCALE_UP)
+  Warning  GuardrailInterception  2m32s  agentic-autoscaler-controller  [CooldownRateLimiting] REJECTED: proposed 9, enforced 6. Scale-up from 6 to 9 rejected: prior scaling event occurred 6s ago (cooldown period is 15s; cooldown remaining 9s)
+  Warning  GuardrailInterception  2m28s  agentic-autoscaler-controller  [CooldownRateLimiting] REJECTED: proposed 9, enforced 6. Scale-up from 6 to 9 rejected: prior scaling event occurred 11s ago (cooldown period is 15s; cooldown remaining 4s)
+  Normal   ScalingExecuted        2m23s  agentic-autoscaler-controller  Scaled deployment target-workload from 6 to 13 replicas (Action: SCALE_UP)

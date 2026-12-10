@@ -72,6 +72,7 @@ class TestBenchmarkRunner:
         assert os.path.exists(results["agentic_csv"])
 
     def test_hpa_simulated_delay_starts_at_traffic_increase(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("LOAD_PROFILE", "step-spike")
         runner = BenchmarkRunner(output_dir=str(tmp_path), stage_duration_secs=25, mode="simulation")
         samples = []
         monkeypatch.setattr("evaluation.benchmark_runner.MetricsCollector.collect_sample", lambda self, **kwargs: samples.append(kwargs))

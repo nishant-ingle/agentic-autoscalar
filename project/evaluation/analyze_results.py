@@ -186,7 +186,7 @@ class EvaluationAnalyzer:
 
     def plot_replicas_vs_load(self) -> str:
         """Chart 2: Dual-axis plot of active users/load vs target deployment replicas."""
-        max_replicas = 9
+        max_replicas = 13
         fig, ax1 = plt.subplots(figsize=(10, 5.5), dpi=200)
 
         t = self.df_hpa["elapsed_seconds"]

@@ -43,7 +43,7 @@ SAMPLE_PAYLOAD='{
   "workload_name": "target-workload",
   "current_replicas": 2,
   "min_replicas": 1,
-  "max_replicas": 9,
+  "max_replicas": 13,
   "cpu_utilization_percent": 92.5,
   "memory_utilization_percent": 68.0,
   "http_requests_per_second": 320.0,

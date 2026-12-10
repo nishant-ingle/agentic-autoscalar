@@ -2,7 +2,7 @@
 
 # read evaluation_report.md, hpa_metrics.csv, agentic_metrics.csv,
 # latency_over_time.png, replicas_vs_load.png, and
-# the captured logs from /Users/nishantingle/git/agentic_autoscalar/project/evaluation/results/logs/20261210_035754-logs
+# the captured logs from /Users/nishantingle/git/agentic_autoscalar/project/evaluation/results/logs/20261210_044109-logs
 # to pinpoint what's holding the Agentic Autoscaler back.
 set -euo pipefail
 

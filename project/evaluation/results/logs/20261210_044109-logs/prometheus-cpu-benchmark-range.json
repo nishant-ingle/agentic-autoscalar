@@ -1,12 +1,14 @@
 {
-  "captured_at": 1796871476.8268511,
+  "start": 1796873661.072468,
+  "end": 1796874106.3954492,
+  "step": "15s",
   "queries": {
     "cpu_rate_controller_selector": {
       "query": "sum(rate(container_cpu_usage_seconds_total{namespace=\"workload-system\",pod=~\"target-workload-.*\",container!=\"\",container!=\"POD\"}[1m])) * 1000",
       "response": {
         "status": "success",
         "data": {
-          "resultType": "vector",
+          "resultType": "matrix",
           "result": []
         }
       }
@@ -16,7 +18,7 @@
       "response": {
         "status": "success",
         "data": {
-          "resultType": "vector",
+          "resultType": "matrix",
           "result": []
         }
       }
@@ -26,7 +28,7 @@
       "response": {
         "status": "success",
         "data": {
-          "resultType": "vector",
+          "resultType": "matrix",
           "result": []
         }
       }
@@ -36,7 +38,7 @@
       "response": {
         "status": "success",
         "data": {
-          "resultType": "vector",
+          "resultType": "matrix",
           "result": []
         }
       }
@@ -46,7 +48,7 @@
       "response": {
         "status": "success",
         "data": {
-          "resultType": "vector",
+          "resultType": "matrix",
           "result": []
         }
       }

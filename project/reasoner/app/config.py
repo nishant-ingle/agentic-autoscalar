@@ -4,8 +4,12 @@ from pathlib import Path
 from dotenv import find_dotenv, load_dotenv
 from pydantic_settings import BaseSettings
 
-# Automatically locate and load the root repository .env
-ENV_FILE_PATH = find_dotenv()
+# Automatically locate and load the root repository .env. A provider-specific
+# local file is a convenient fallback for development when .env is absent.
+REPO_ROOT = Path(__file__).resolve().parents[3]
+ENV_FILE_PATH = find_dotenv() or str(REPO_ROOT / ".env.groq")
+if not Path(ENV_FILE_PATH).exists():
+    ENV_FILE_PATH = ""
 if ENV_FILE_PATH:
     load_dotenv(ENV_FILE_PATH)
 

@@ -2,6 +2,7 @@
 .env*
 .env.ollama
 .env.openai
+.env.groq
 __pycache__/
 venv/
 go.sum

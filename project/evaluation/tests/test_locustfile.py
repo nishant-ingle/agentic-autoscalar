@@ -5,6 +5,8 @@ import json
 from evaluation.locustfile import (
     MicroserviceUser,
     StepAndSpikeShape,
+    StepAndSpikeProfile,
+    ExponentialTwoRampProfile,
     EvaluationEventMetrics,
     SLA_LATENCY_THRESHOLD_MS,
 )
@@ -22,8 +24,9 @@ class TestLocustLoadScript:
         assert hasattr(MicroserviceUser, "health_check")
         assert MicroserviceUser.wait_time is not None
 
-    def test_step_and_spike_shape_stages(self):
+    def test_step_and_spike_shape_stages(self, monkeypatch):
         """Verify dynamic load shape defines expected stage transitions."""
+        monkeypatch.setenv("LOAD_PROFILE", "step-spike")
         shape = StepAndSpikeShape()
         shape.stage_duration = 10
         stages = shape.get_stages()
@@ -47,6 +50,7 @@ class TestLocustLoadScript:
 
     def test_step_and_spike_shape_tick(self, monkeypatch):
         """Verify tick() returns correct user counts across time boundaries."""
+        monkeypatch.setenv("LOAD_PROFILE", "step-spike")
         shape = StepAndSpikeShape()
         shape.stage_duration = 10
 
@@ -65,6 +69,16 @@ class TestLocustLoadScript:
         # Simulate elapsed time after all stages (75s > 70s)
         monkeypatch.setattr(shape, "get_run_time", lambda: 75.0)
         assert shape.tick() is None
+
+    def test_exponential_two_ramp_profile(self):
+        profile = ExponentialTwoRampProfile(stage_duration=10, peak_users=100)
+        assert profile.users_at(0)[0] == 5
+        assert 5 < profile.users_at(10)[0] < profile.intermediate_users
+        assert profile.users_at(20)[0] == profile.intermediate_users
+        assert profile.users_at(25)[0] == profile.intermediate_users
+        assert profile.intermediate_users < profile.users_at(35)[0] < 100
+        assert profile.users_at(profile.total_duration - 0.1)[0] > profile.intermediate_users
+        assert profile.users_at(profile.total_duration) is None
 
     def test_sla_metrics_tracking(self):
         """Verify SLA violation tracking and percentage calculations."""

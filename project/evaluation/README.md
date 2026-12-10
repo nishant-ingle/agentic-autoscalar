@@ -102,7 +102,7 @@ make verify-evaluation
 | **Target Workload** | Go/Gin microservice (`target-workload`) | Go/Gin microservice (`target-workload`) |
 | **CPU / Memory Requests** | `cpu: 100m`, `memory: 128Mi` | `cpu: 100m`, `memory: 128Mi` |
 | **CPU / Memory Limits** | `cpu: 500m`, `memory: 512Mi` | `cpu: 500m`, `memory: 512Mi` |
-| **Replica Bounds** | `minReplicas: 1`, `maxReplicas: 9` | `minReplicas: 1`, `maxReplicas: 9` |
+| **Replica Bounds** | `minReplicas: 1`, `maxReplicas: 13` | `minReplicas: 1`, `maxReplicas: 13` |
 | **CPU Target Threshold** | `70%` average utilization | `70%` average utilization (fallback formula) |
 | **Scaling Policy** | 100% or 2 pods per 15s scale-up, 300s scale-down stabilization | LangGraph AI reasoner + MCP + pgvector RAG, 600s scale-down hysteresis |
 | **Traffic Shape** | 7-stage StepAndSpikeShape (10 to 150 users) | 7-stage StepAndSpikeShape (10 to 150 users) |

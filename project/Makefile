@@ -290,7 +290,7 @@ reasoner-deploy: reasoner-docker-build
 	kubectl apply -f k8s/namespace.yaml
 	@echo "Configuring in-cluster LLM configuration secret from .env or environment..."
 	@ENV_FILE=""; \
-	if [ -f ../.env ]; then ENV_FILE="../.env"; elif [ -f .env ]; then ENV_FILE=".env"; fi; \
+	if [ -f ../.env ]; then ENV_FILE="../.env"; elif [ -f .env ]; then ENV_FILE=".env"; elif [ -f ../.env.groq ]; then ENV_FILE="../.env.groq"; elif [ -f .env.groq ]; then ENV_FILE=".env.groq"; fi; \
 	SECRET_ARGS=""; \
 	for KEY in LLM_PROVIDER LLM_MODEL OPENAI_API_KEY OPENAI_API_BASE GROQ_API_KEY GEMINI_API_KEY GOOGLE_API_KEY OPENROUTER_API_KEY OLLAMA_BASE_URL; do \
 		VAL=""; \

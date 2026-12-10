@@ -6,7 +6,7 @@
 #   content: full incident context, root causes, symptoms, and scaling remediations
 # Guidance: These records are synthetic retrieval context, not measurements or policy.
 # Always use min_replicas and max_replicas from the live request as hard bounds.
-# The intended deployment range is 1-11 replicas; records must not override runtime bounds.
+# The intended deployment range is 1-13 replicas; records must not override runtime bounds.
 
 incidents:
   - id: "INC-CPU-SPIKE-001"

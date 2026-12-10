@@ -19,12 +19,12 @@ Positive latency/SLA deltas indicate lower values under Agentic Autoscaler; nega
 
 | Metric Category | Standard Kubernetes HPA | Agentic Autoscaler | Relative Improvement (positive means lower under Agentic) |
 | :--- | :--- | :--- | :--- |
-| **Mean P99 Latency** | `960.83 ms` | `943.97 ms` | **1.8%** |
-| **Peak P99 Latency (ms)** | `1351.01` | `1592.41` | **-17.9% relative improvement** |
-| **Total SLA Violations (>500ms)** | `6187` | `6481` | **-4.8% relative reduction** |
-| **SLA Violation Rate** | `25.61%` | `27.42%` | **Measured rate from captured request counters** |
-| **Scaling Reaction Time** | `116.8 s` | `119.4 s` | **Ratio: 1.0x HPA / Agentic** |
-| **Pod Flapping (sampled transitions)** | `0` | `0` | **Observed from replica samples** |
+| **Mean P99 Latency** | `1247.03 ms` | `902.19 ms` | **27.7%** |
+| **Peak P99 Latency (ms)** | `4133.3` | `1810.06` | **56.2% relative improvement** |
+| **Total SLA Violations (>500ms)** | `5219` | `5133` | **1.6% relative reduction** |
+| **SLA Violation Rate** | `31.24%` | `27.8%` | **Measured rate from captured request counters** |
+| **Scaling Reaction Time** | `4.5 s` | `8.3 s` | **Ratio: 0.5x HPA / Agentic** |
+| **Pod Flapping (sampled transitions)** | `1` | `0` | **Observed from replica samples** |
 | **Guardrail Status Transitions** | `N/A` | `2` | **Minimum observed; repeated identical actions cannot be distinguished** |
 
 ---

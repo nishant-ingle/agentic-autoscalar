@@ -1,0 +1,1007 @@
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+2026-12-10 03:28:10,860 [INFO] reasoner (main.py:24): Initializing Agentic Autoscaler Reasoner Service (agentic-autoscaler-reasoner)
+2026-12-10 03:28:10,860 [INFO] reasoner (main.py:25): Loaded Environment File: None (system environment only)
+2026-12-10 03:28:10,860 [INFO] reasoner (main.py:26): Active LLM Provider: openai | Model: gpt-4o-mini
+2026-12-10 03:28:10,860 [INFO] reasoner (main.py:27): Target CPU: 65.0% | Latency Threshold: 250.0ms
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     192.168.194.1:55838 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:28:35,444 [INFO] sentence_transformers.base.model (model.py:223): No device provided, using cpu
+2026-12-10 03:28:35,819 [INFO] httpx2 (_client.py:1085): HTTP Request: GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2 "HTTP/1.1 200 OK"
+2026-12-10 03:28:35,828 [INFO] sentence_transformers.base.model (model.py:1252): Loading SentenceTransformer model from sentence-transformers/all-MiniLM-L6-v2.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 14443.78it/s]
+2026-12-10 03:28:36,230 [INFO] httpx2 (_client.py:1085): HTTP Request: GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-10 03:28:36,394 [INFO] httpx2 (_client.py:1085): HTTP Request: GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-10 03:28:36,586 [INFO] httpx2 (_client.py:1085): HTTP Request: HEAD https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/2_Normalize/config.json "HTTP/1.1 404 Not Found"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-10 03:28:36,587 [WARNING] huggingface_hub.utils._http (_http.py:1043): Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-10 03:28:36,993 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 1552.2ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:28:41,882 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:28:41,913 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:28:41,914 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4229.7ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:28:41,917 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:28:41,917 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 6490.1ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:28:41,919 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=6498.28ms req_id=fb3f0ee6-8b17-48c4-a298-b1fbb02a45fb
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:28:42,184 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 238.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:52382 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:28:45,812 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:28:45,825 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:28:45,826 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3635.1ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:28:45,828 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:28:45,828 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 3883.7ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:28:45,830 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=3886.72ms req_id=2921fc69-847f-4f13-a66f-6367603ab884
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:28:46,070 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 214.3ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:28:50,082 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:28:50,087 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:28:50,087 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4012.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:28:50,088 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:28:50,088 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4233.4ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:28:50,088 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4234.62ms req_id=a2422682-bab5-45ec-a77a-35fe93cd1519
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:28:50,273 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 145.8ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:46966 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:28:53,789 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:28:53,807 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:28:53,807 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3531.4ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:28:53,810 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:28:53,810 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 3683.7ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:28:53,810 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=3684.72ms req_id=399d19f3-1678-4519-83e1-771d54699ad0
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:28:54,195 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 331.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:28:58,609 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:28:58,631 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:28:58,632 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4426.1ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:28:58,638 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:28:58,638 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4775.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:28:58,639 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4777.13ms req_id=aa6a566e-61c7-4bb5-bb8d-aedb32d0db3d
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:00,307 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 1554.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:49464 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:49466 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:29:05,161 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:29:05,175 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:29:05,176 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4845.1ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:29:05,182 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:29:05,182 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 6432.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:29:05,184 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=6435.10ms req_id=0580fa47-bd76-4268-a16c-b1a690e29f6a
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:05,596 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 354.2ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:29:09,275 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:29:09,295 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:29:09,296 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3688.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:29:09,298 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:29:09,298 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4057.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:29:09,299 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4059.15ms req_id=bc79918c-7f86-4f1f-a2d5-957d849ddd92
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:09,603 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 239.4ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:47840 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:29:13,965 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:29:13,975 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:29:13,975 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4365.9ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:29:13,979 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:29:13,979 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4616.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:29:13,981 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4619.27ms req_id=b7c3b18b-3e9a-4e87-bc7a-e9d8c198afc7
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:14,276 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 243.4ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:29:19,291 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:29:19,301 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:29:19,301 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5020.1ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:29:19,303 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:29:19,303 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5272.1ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:29:19,305 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5274.23ms req_id=466ba19e-b3f8-43c1-b3af-4444defaf34e
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:19,784 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 144.5ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:44386 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:29:23,791 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:29:23,794 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:29:23,794 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4007.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:29:23,794 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:29:23,795 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4157.2ms | is_fallback=False | workload=workload-system/target-workload
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:23,795 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4160.38ms req_id=f13dddb0-2061-47cf-abc2-6c73c0e39af9
+2026-12-10 03:29:23,909 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 93.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:29:28,411 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:29:28,432 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:29:28,432 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4518.5ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:29:28,437 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:29:28,437 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4622.4ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:29:28,439 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4624.41ms req_id=f2717299-3fc9-4fe4-a71b-64f34154d6c7
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:28,895 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 362.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:43488 - "GET /healthz HTTP/1.1" 200 OK
+2026-12-10 03:29:33,175 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:29:33,190 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:29:33,190 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4280.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:29:33,192 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:29:33,192 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4683.3ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:29:33,193 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4685.69ms req_id=77d219c4-4409-478e-a5f4-93cd490a0350
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:33,394 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 169.4ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:43504 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:29:37,630 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:29:37,664 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:29:37,664 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4265.1ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:29:37,668 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:29:37,668 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4444.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:29:37,670 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4449.08ms req_id=424ba35c-0f8e-4333-a38d-e7558769894a
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:37,996 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 250.5ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:29:41,925 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:29:41,947 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.95
+2026-12-10 03:29:41,947 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3941.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:29:41,953 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:29:41,953 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4209.8ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:29:41,958 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4215.52ms req_id=ab01333c-fbd8-4b22-b0b0-c67bc1e165e0
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:42,196 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 205.2ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:58156 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:29:46,549 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:29:46,582 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:29:46,582 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4380.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:29:46,586 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:29:46,586 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4596.2ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:29:46,590 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4600.59ms req_id=091bf014-414a-4f97-b6d2-e55dae7ff362
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:46,877 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 241.5ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:29:50,521 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:29:50,530 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:29:50,530 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3644.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:29:50,531 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:29:50,531 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 3896.7ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:29:50,532 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=3898.25ms req_id=a8983411-3658-4701-b9a4-5abc4b9fae15
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:50,779 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 212.1ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:49736 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:29:54,851 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:29:54,865 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:29:54,865 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4083.9ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:29:54,868 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:29:54,868 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4301.3ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:29:54,868 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4302.65ms req_id=810fb8e1-f96b-4440-ba6c-b1615eca7235
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:29:55,091 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 96.1ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:30:00,249 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:00,253 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:30:00,253 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5159.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:00,256 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:00,256 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5262.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:00,257 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5262.80ms req_id=9fcdf271-cc19-47d9-9531-be4a0ccefb02
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:00,392 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 105.4ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:50402 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:50416 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:30:04,690 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:04,709 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:30:04,710 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4313.9ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:04,713 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:04,713 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4429.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:04,714 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4431.46ms req_id=843b478a-a2ff-40b1-b43b-75192d498899
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:04,991 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 205.4ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:30:09,890 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:09,929 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.95
+2026-12-10 03:30:09,929 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4933.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:09,933 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:09,934 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5148.8ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:09,936 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5152.62ms req_id=8e281c2e-b32c-4901-94bc-7d8d97d800e4
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:10,198 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 218.7ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:60612 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:30:13,894 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:13,912 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:30:13,913 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3709.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:13,919 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:13,919 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 3940.4ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:13,919 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=3941.96ms req_id=57ee0b6a-7390-4f13-871e-26b19aa1bf5a
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:14,318 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 342.5ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:30:19,526 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:19,548 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:30:19,548 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5216.9ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:19,551 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:19,551 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5576.9ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:19,552 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5580.41ms req_id=46637981-b20d-460c-9389-4cece66c7fcb
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:19,794 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 206.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:53514 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:30:25,079 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:25,103 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:30:25,104 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5301.5ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:25,107 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:25,107 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5520.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:25,108 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5521.85ms req_id=07ad1573-1dc8-4034-8654-65f2f85697e0
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:25,371 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 204.3ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:30:29,747 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:29,778 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:30:29,778 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4400.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:29,781 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:29,781 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4614.9ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:29,783 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4619.39ms req_id=c6b4fae1-be3a-43c9-a46c-e0c5cd0cb4ae
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:29,981 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 158.7ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:53504 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:53508 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:30:34,047 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:34,063 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:30:34,064 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4077.2ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:34,067 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:34,067 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4245.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:34,069 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4248.89ms req_id=c1a1cc7e-93a7-4138-abf1-263b0bec62a0
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:34,291 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 179.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:30:38,760 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:38,775 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:30:38,775 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4477.4ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:38,778 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:38,778 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4668.7ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:38,780 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4672.42ms req_id=858ea32a-f66a-44f0-a9f5-ae778ffc4db6
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:38,892 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 76.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:30:43,326 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:43,331 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:30:43,332 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4437.6ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:43,333 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:43,333 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4517.8ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:43,333 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4518.91ms req_id=1ed5b2ed-1455-41f9-8b59-0d0caf4b44a3
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:43,592 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 228.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:50694 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:30:48,591 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:48,620 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:30:48,620 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5023.1ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:48,623 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:48,624 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5261.1ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:48,625 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5263.66ms req_id=16ee915d-ef1b-446e-b6a2-b3b160fc8230
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:48,896 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 219.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:30:53,146 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:53,164 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:30:53,164 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4256.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:53,167 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:53,167 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4491.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:53,168 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4493.99ms req_id=ae9ef9c2-0a82-46ad-b0f1-0b670d2eef60
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:53,493 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 265.9ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:34738 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:30:57,881 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:30:57,898 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:30:57,898 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4399.6ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:30:57,905 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:30:57,905 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4678.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:30:57,907 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4681.66ms req_id=4a96ba7a-9162-488b-862f-2d1dca9514dc
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:30:58,189 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 236.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:31:02,240 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:02,271 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:31:02,272 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4072.5ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:31:02,276 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:02,276 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4324.1ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:02,278 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4327.17ms req_id=cce6fe76-af5d-4fb1-81ca-7c2850fc7275
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+INFO:     192.168.194.1:56978 - "GET /healthz HTTP/1.1" 200 OK
+2026-12-10 03:31:02,492 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 167.8ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:56982 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:31:07,123 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:07,133 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:31:07,133 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4637.4ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:31:07,135 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:07,135 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4812.6ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:07,137 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4814.64ms req_id=5427b986-7a36-4579-8e0e-744fea085884
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:31:07,402 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 198.4ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:31:11,613 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:11,637 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:31:11,637 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4226.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:31:11,640 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:11,640 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4437.6ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:11,642 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4440.27ms req_id=0230bf42-d69e-4ed2-bbc8-b9039524aa7c
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:31:11,907 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 223.8ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:56390 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:31:15,629 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:15,647 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:31:15,647 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3734.6ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:31:15,649 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:15,650 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 3967.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:15,650 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=3969.06ms req_id=ac6ec186-1238-4d98-b030-c1a45dd18800
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:31:15,892 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 170.9ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:31:20,125 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:20,139 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:31:20,139 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4240.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:31:20,141 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:20,141 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4422.6ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:20,143 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4425.48ms req_id=602d6165-4e01-417f-b065-4ffc3625fc9a
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:31:20,401 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 217.4ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:42364 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:31:24,648 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:24,662 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:31:24,662 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4255.4ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:31:24,666 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:24,666 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4484.1ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:24,669 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4486.43ms req_id=b0a393c6-ad18-4111-be33-890c56ed1aa2
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:31:24,909 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 209.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:31:29,720 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:29,744 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:31:29,745 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4777.2ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:31:29,748 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:29,748 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5049.3ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:29,751 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5052.47ms req_id=75b0b75d-272a-4838-912c-2787ac3bd113
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:31:29,896 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 92.7ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:40332 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:40336 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:31:33,787 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:33,799 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.95
+2026-12-10 03:31:33,799 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3899.2ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:31:33,802 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:33,802 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 3999.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:33,803 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4001.72ms req_id=77563938-9252-417b-a4e1-39d1b7ac47f3
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:31:34,101 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 239.8ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:31:38,195 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:38,221 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:31:38,221 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4114.6ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:31:38,225 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:38,226 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4365.6ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:38,229 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4369.07ms req_id=1dd5526e-a2b0-45ab-a98d-8700643d167c
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:31:38,487 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 214.2ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:31:41,612 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:41,621 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.95
+2026-12-10 03:31:41,621 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3128.7ms | model=gpt-4o-mini | workload=workload-system/target-workload
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:31:41,623 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:41,623 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 3351.2ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:41,624 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=3353.35ms req_id=1080f945-ac01-426b-8c6b-035b050c6096
+2026-12-10 03:31:41,897 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 246.9ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:52764 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:31:46,134 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:46,149 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.95
+2026-12-10 03:31:46,149 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4247.2ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:31:46,153 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:46,153 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4503.7ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:46,155 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4505.89ms req_id=66ca697b-9c6f-483c-9e2a-fd121e8f8b1a
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:31:46,301 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 114.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:31:50,968 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:50,977 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:31:50,977 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4674.7ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:31:50,979 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:50,979 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4793.6ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:50,979 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4794.79ms req_id=a3522472-13db-435f-9932-ad92e00c30cc
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:31:51,281 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 235.1ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:52924 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:31:55,356 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:31:55,367 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.95
+2026-12-10 03:31:55,367 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4082.2ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:31:55,369 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:31:55,370 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4332.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:31:55,370 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4333.99ms req_id=a935c78d-fed4-4a45-8985-fb4ffda52293
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:31:55,502 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 105.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:32:00,266 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:32:00,280 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:32:00,281 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4712.7ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:00,284 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:00,284 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4887.9ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:00,286 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4890.84ms req_id=dc8bd615-ba29-4ca3-8897-3249302a15f3
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:00,479 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 158.3ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:44040 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:44052 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:32:05,730 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:32:05,742 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:32:05,742 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5260.2ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:05,743 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:05,743 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5423.6ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:05,744 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5424.56ms req_id=ca487d02-cf3b-4d8e-9ee9-a674f69270e4
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:05,985 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 221.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:32:09,912 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:32:09,940 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:32:09,940 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3951.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:09,949 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:09,950 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4186.3ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:09,955 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4192.43ms req_id=4e774a4a-0de9-4b99-bf7e-fe5a1464f5de
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:10,194 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 202.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:50072 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:32:13,983 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:32:14,002 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.95
+2026-12-10 03:32:14,002 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3803.5ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:14,005 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:14,005 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4014.9ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:14,006 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4016.39ms req_id=be47b4bd-1e8d-40d3-9347-aea8b04a891e
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:14,295 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 218.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:32:18,860 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:32:18,877 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.95
+2026-12-10 03:32:18,877 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4571.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:18,881 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:18,881 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4805.6ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:18,884 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4809.59ms req_id=8d4f385d-464e-463d-a1dd-126dbf6daa3f
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:19,088 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 140.2ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:32:23,623 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:     192.168.194.1:47518 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:32:23,671 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:32:23,671 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4579.5ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:23,677 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:23,677 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4729.8ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:23,677 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4731.23ms req_id=8ea12262-3499-42dd-a9d0-fed9d2066741
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:23,885 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 175.5ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:32:27,803 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:32:27,839 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:32:27,840 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3950.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:27,845 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:27,845 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4137.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:27,848 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4142.90ms req_id=f391414b-e1a7-4476-a399-dc031cc9a456
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:28,283 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 349.9ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:39834 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:39848 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:32:35,290 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:32:35,319 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:32:35,319 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 7026.5ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:35,323 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:35,323 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 7391.2ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:35,326 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=7394.25ms req_id=b987811d-80ad-4995-9fa9-2de218b91f7e
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:35,596 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 218.7ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:32:40,100 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:32:40,114 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.95
+2026-12-10 03:32:40,114 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4513.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:40,116 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:40,116 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4741.1ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:40,118 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4744.60ms req_id=14785042-2d6f-4695-a953-c7725c3f925f
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:40,375 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 229.8ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:47526 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:32:45,205 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:32:45,220 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:32:45,221 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4840.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:45,223 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:45,223 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5078.9ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:45,223 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5080.40ms req_id=510cbccf-d41e-407a-aa34-ad3a0f2624d7
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:45,475 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 211.5ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:32:49,877 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:32:49,886 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:32:49,886 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4405.7ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:49,887 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:49,887 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4625.3ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:49,888 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4628.72ms req_id=74dae960-7cc1-455b-8822-432765718ccb
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:50,180 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 210.3ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:59914 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:32:54,225 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:32:54,230 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:32:54,231 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4043.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:54,232 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:54,232 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4267.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:54,234 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4272.28ms req_id=2e45e457-e85c-4a9b-a1ec-1bf338e67887
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:54,488 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 227.2ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:32:59,346 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:32:59,352 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:32:59,352 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4859.4ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:32:59,354 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:32:59,354 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5097.1ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:32:59,359 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5102.93ms req_id=dab7f37d-4d19-4529-a611-ccb11dc33c12
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:32:59,578 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 185.3ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:37672 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:37682 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:33:03,953 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:03,958 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:03,958 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4377.4ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:03,959 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:03,959 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4567.3ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:03,959 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4568.69ms req_id=238a43b0-c2ad-4517-8cba-964dec19042e
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:33:04,092 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 113.3ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:33:08,568 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:08,586 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:08,586 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4491.5ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:08,589 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:08,589 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4610.6ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:08,589 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4611.69ms req_id=850a38be-34cd-4b9a-9505-5d7faa0037c3
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:33:08,798 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 177.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:33:13,285 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:13,371 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:13,371 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4568.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:13,379 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:13,379 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4759.8ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:13,381 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4762.24ms req_id=657432e7-69f4-4f18-b94e-59c4bb56b2cf
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:33:13,590 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 168.8ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:53178 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:33:18,300 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:18,321 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:18,321 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4725.9ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:18,332 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:18,333 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4912.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:18,339 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4924.52ms req_id=975de928-4734-4602-bc7d-19b556302e92
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:33:18,685 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 295.2ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:33:23,001 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:23,027 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:23,027 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4336.2ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:23,034 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:23,035 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4645.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:23,036 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4647.95ms req_id=e9c4d177-e8ad-4ef4-a78a-16331f0e13f5
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:33:23,290 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 210.2ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:37938 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:33:27,508 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:27,527 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:27,527 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4227.4ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:27,530 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:27,530 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4451.4ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:27,532 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4454.38ms req_id=478d277f-b24f-4ea2-bae8-c3bce15bc37f
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:33:27,708 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 120.4ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:33:32,215 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:32,227 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:32,228 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4450.6ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:32,229 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:32,229 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4644.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:32,230 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4645.54ms req_id=cc819672-8a05-4cc8-bf49-cb08d60f07f8
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+INFO:     192.168.194.1:57070 - "GET /healthz HTTP/1.1" 200 OK
+2026-12-10 03:33:32,393 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 116.1ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:57072 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:33:37,543 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:37,564 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:37,564 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5169.1ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:37,568 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:37,568 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5292.4ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:37,568 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5293.70ms req_id=d92bec9b-6c0e-405f-b4af-4c6f333e8814
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:33:37,786 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 185.5ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:33:41,558 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:41,581 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:41,581 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3785.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:41,585 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:41,585 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 3985.2ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:41,587 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=3988.07ms req_id=4b53810a-f8be-4035-961f-1a13ea035297
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:33:41,805 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 174.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:57530 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:33:46,253 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:46,276 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:46,276 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4466.6ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:46,280 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:46,280 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4650.2ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:46,281 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4652.41ms req_id=423a4222-31b1-4347-87c5-7507b1e290ed
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:33:46,484 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 155.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:33:50,581 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:50,595 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:50,595 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4106.1ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:50,596 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:50,596 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4267.7ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:50,596 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4269.13ms req_id=8a0444f7-04cd-406d-a69f-079e98d9449b
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:33:50,691 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 66.5ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:47202 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:33:54,958 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:54,989 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:54,989 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4296.1ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:54,993 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:54,993 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4369.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:54,996 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4372.13ms req_id=bca57c05-b05d-40a0-b472-94ac2e7e75b0
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:33:55,288 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 242.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:33:59,559 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:33:59,587 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:33:59,587 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4284.5ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:33:59,590 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:33:59,590 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4545.3ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:33:59,591 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4547.72ms req_id=87750ca3-6100-4e77-94bd-a78d4ee96554
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:33:59,797 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 170.1ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:59464 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:59478 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:34:04,359 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:34:04,377 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:34:04,377 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4575.9ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:34:04,380 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:34:04,380 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4753.6ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:34:04,380 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4754.97ms req_id=657e8710-a5f2-433a-998b-19fdd5de1868
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:34:04,597 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 180.4ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:34:08,877 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:34:08,890 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:34:08,890 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4289.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:34:08,892 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:34:08,892 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4476.8ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:34:08,894 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4478.54ms req_id=5c75c839-dcb1-4657-a37b-b606e12ec8ac
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:34:09,086 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 170.1ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:34:13,475 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:34:13,497 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 1 (Current: 1) | Confidence: 0.90
+2026-12-10 03:34:13,497 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4406.7ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:34:13,501 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 1 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:34:13,502 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4585.7ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:34:13,505 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4590.18ms req_id=2d918a73-4a23-43e0-97e8-178991fd4fbe
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+INFO:     192.168.194.1:52528 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:34:13,886 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 318.9ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:34:18,698 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:34:18,724 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 3 (Current: 1) | Confidence: 0.90
+2026-12-10 03:34:18,724 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4834.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:34:18,733 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 3 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:34:18,733 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5168.4ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:34:18,735 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5172.99ms req_id=37556a35-5633-4de0-800a-e8dc0719939f
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:34:19,433 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 472.7ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:39900 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:34:24,020 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:34:24,032 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 8 (Current: 3) | Confidence: 0.95
+2026-12-10 03:34:24,033 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4587.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:34:24,041 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 8 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:34:24,041 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5083.9ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:34:24,041 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5086.01ms req_id=04d90458-cc0e-4b14-a4b6-a91ae76a1b44
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:34:24,396 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 264.4ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:34:30,169 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:34:30,188 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 6 (Current: 3) | Confidence: 0.90
+2026-12-10 03:34:30,188 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5787.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:34:30,191 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 6 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:34:30,191 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 6064.1ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:34:30,194 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=6068.40ms req_id=3f018d63-eac0-4949-87c3-589d77a0d84b
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:34:30,602 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 344.8ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:39938 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:39950 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:34:35,647 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:34:35,677 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 8 (Current: 3) | Confidence: 0.95
+2026-12-10 03:34:35,677 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5066.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:34:35,679 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 8 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:34:35,679 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5423.3ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:34:35,681 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5425.49ms req_id=d778344d-e5cd-436e-8619-a707ade0623a
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:34:35,973 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 228.7ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:34:41,037 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:34:41,083 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 8 (Current: 1) | Confidence: 0.95
+2026-12-10 03:34:41,083 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5105.4ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:34:41,093 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 8 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:34:41,093 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5351.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:34:41,095 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5354.27ms req_id=a47f5da8-9613-4193-b503-e435bac3b3df
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:34:41,291 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 169.5ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:48506 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:34:47,065 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:34:47,101 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 8 (Current: 3) | Confidence: 0.95
+2026-12-10 03:34:47,101 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5803.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:34:47,107 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 8 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:34:47,107 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5985.8ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:34:47,108 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5987.98ms req_id=3536063a-1500-43e1-996f-0f42f50971aa
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:34:47,423 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 271.2ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:34:52,850 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:34:52,907 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 8 (Current: 3) | Confidence: 0.90
+2026-12-10 03:34:52,908 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5455.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:34:52,913 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 8 | Source: gpt-4o-mini | Driver: P99_LATENCY
+2026-12-10 03:34:52,913 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5763.2ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:34:52,915 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5766.33ms req_id=d051d438-644b-4532-a9d8-c89ef9dff07c
+INFO:     192.168.194.2:48874 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+INFO:     192.168.194.1:53610 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:50756 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:50772 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:46080 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:33312 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:50528 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:50536 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:37742 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:56794 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:47738 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:47740 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:34188 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:35812 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:53234 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:53248 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:41936 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:52124 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:53970 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:53984 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:38922 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:35716 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:40736 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:40750 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:53994 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:43080 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:38468 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:38470 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:38:11,532 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 891.1ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:54684 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:38:16,054 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:38:16,078 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 4 (Current: 1) | Confidence: 0.90
+2026-12-10 03:38:16,079 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4526.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:38:16,086 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 4 | Source: gpt-4o-mini | Driver: P99_LATENCY
+2026-12-10 03:38:16,086 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5460.8ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:38:16,088 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5490.37ms req_id=e7f27e32-dd15-43f1-82d5-3f4b477b9cfd
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:38:16,574 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 364.3ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:38:20,910 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:38:20,935 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 6 (Current: 4) | Confidence: 0.90
+2026-12-10 03:38:20,935 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4354.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:38:20,938 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 6 | Source: gpt-4o-mini | Driver: P99_LATENCY
+2026-12-10 03:38:20,938 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4732.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:38:20,942 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4738.81ms req_id=661c33fe-7c1d-48b0-a239-7a4a81a1abb7
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:38:21,385 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 377.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:52648 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:38:25,689 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:38:25,709 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 6 (Current: 4) | Confidence: 0.90
+2026-12-10 03:38:25,709 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4319.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:38:25,711 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 6 | Source: gpt-4o-mini | Driver: P99_LATENCY
+2026-12-10 03:38:25,711 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4705.3ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:38:25,713 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4707.92ms req_id=5660e7c2-7931-41bd-8957-af194c97dee2
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:38:26,111 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 214.7ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:38:32,219 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:38:32,237 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 6 (Current: 4) | Confidence: 0.90
+2026-12-10 03:38:32,237 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 6120.6ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:38:32,240 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 6 | Source: gpt-4o-mini | Driver: P99_LATENCY
+2026-12-10 03:38:32,240 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 6344.3ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:38:32,242 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=6347.02ms req_id=6bf3bb4e-9b75-40c7-b4f0-639922638349
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+INFO:     192.168.194.1:47160 - "GET /healthz HTTP/1.1" 200 OK
+2026-12-10 03:38:32,822 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 258.2ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:47162 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:38:38,166 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:38:38,191 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 9 (Current: 6) | Confidence: 0.85
+2026-12-10 03:38:38,192 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5315.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:38:38,195 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 9 | Source: gpt-4o-mini | Driver: P99_LATENCY
+2026-12-10 03:38:38,195 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5633.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:38:38,198 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5638.01ms req_id=3970a02d-9d1e-4fea-ac07-764687b7c7f3
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:38:38,504 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 223.3ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:38:42,557 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:38:42,574 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 9 (Current: 6) | Confidence: 0.85
+2026-12-10 03:38:42,574 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4064.6ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:38:42,576 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 9 | Source: gpt-4o-mini | Driver: P99_LATENCY
+2026-12-10 03:38:42,576 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4297.4ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:38:42,578 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4300.10ms req_id=db23401a-c4af-4d29-bc93-b119eb61e8f0
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:38:43,038 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 380.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:38484 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:38:47,692 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:38:47,709 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: SCALE_UP | Target Replicas: 13 (Current: 6) | Confidence: 0.95
+2026-12-10 03:38:47,709 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4660.5ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:38:47,711 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: SCALE_UP | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:38:47,711 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5054.8ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:38:47,712 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5056.91ms req_id=d3b1a3d1-1d74-46d2-8e1e-b1ba5bba8ae4
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:38:48,172 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 348.8ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:38:52,491 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:38:52,503 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.85
+2026-12-10 03:38:52,503 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4317.1ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:38:52,506 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:38:52,506 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4685.4ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:38:52,508 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4687.82ms req_id=34c7781a-cf8d-4827-810a-1552889797d5
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:38:52,803 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 258.9ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:60524 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:38:56,511 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:38:56,560 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:38:56,560 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3750.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:38:56,564 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:38:56,564 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4021.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:38:56,565 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4023.20ms req_id=06a23806-a54b-4b8e-b041-a25654203e7b
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:38:57,826 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 1094.5ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:56480 - "GET /healthz HTTP/1.1" 200 OK
+2026-12-10 03:39:02,636 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:39:02,666 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:39:02,667 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4777.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:39:02,672 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:39:02,674 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5945.6ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:39:02,674 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5951.33ms req_id=eff4680b-e0ae-4c09-814c-efcfdf812a04
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:39:03,292 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 517.9ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:56484 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:39:08,531 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:39:08,568 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:39:08,570 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5257.9ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:39:08,577 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:39:08,578 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5804.2ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:39:08,579 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5806.44ms req_id=1ca90442-d5bf-4837-bda5-d7d64db498a3
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:39:09,271 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 493.9ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:57542 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:39:13,694 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:39:13,722 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.85
+2026-12-10 03:39:13,722 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4394.9ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:39:13,724 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: P99_LATENCY
+2026-12-10 03:39:13,724 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4951.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:39:13,725 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4958.97ms req_id=5f5a2afa-681a-4a01-8e43-b8e1e86d466b
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:39:14,590 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 469.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:39:18,507 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:39:18,545 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.85
+2026-12-10 03:39:18,545 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3929.4ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:39:18,550 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:39:18,553 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4430.9ms | is_fallback=False | workload=workload-system/target-workload
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:39:18,559 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4437.28ms req_id=9653c666-944b-4d3f-9e1a-c31646966ba7
+2026-12-10 03:39:19,442 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 738.2ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:38900 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:39:24,206 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:39:24,254 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:39:24,254 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4784.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:39:24,264 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:39:24,264 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5568.2ms | is_fallback=False | workload=workload-system/target-workload
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:39:24,267 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5572.61ms req_id=cdeaa4fc-5312-4e22-b281-f626b3be0ed9
+2026-12-10 03:39:25,963 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 903.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:39:30,739 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:39:30,767 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:39:30,767 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4734.2ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:39:30,773 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:39:30,773 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5733.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:39:30,776 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5744.22ms req_id=63ece738-f71a-4aef-aed5-4d886f25e72d
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:39:31,743 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 696.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:51072 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:51080 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:39:35,642 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:39:35,660 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.85
+2026-12-10 03:39:35,661 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3895.1ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:39:35,664 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:39:35,664 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4625.7ms | is_fallback=False | workload=workload-system/target-workload
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:39:35,670 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4638.69ms req_id=42cd2c73-f12c-43e2-a462-a45a8ff8a5de
+2026-12-10 03:39:36,326 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 409.1ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:39:40,754 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:39:40,853 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.85
+2026-12-10 03:39:40,853 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4477.6ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:39:40,862 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:39:40,862 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4947.2ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:39:40,870 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4975.87ms req_id=b7951363-175c-4f73-9a4a-f8ae2b980631
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:39:41,875 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 604.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:35202 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:39:45,850 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:39:45,960 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.85
+2026-12-10 03:39:45,960 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4074.5ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:39:45,963 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:39:45,963 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4696.4ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:39:45,968 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4704.03ms req_id=85def627-f274-4313-a5de-2ee18c39278f
+2026-12-10 03:39:46,606 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 445.7ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:39:50,672 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:39:50,714 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:39:50,714 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4055.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:39:50,727 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:39:50,727 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4574.1ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:39:50,729 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4582.20ms req_id=26032dd5-db8b-455f-9ccf-0c33870bda5a
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:39:51,765 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 503.5ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:56674 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:39:56,297 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:39:56,313 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:39:56,313 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4493.4ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:39:56,317 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:39:56,317 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5071.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:39:56,318 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5088.27ms req_id=edccf894-06cd-46ca-8bde-da144fcd7f27
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:39:57,777 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 995.8ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:41754 - "GET /healthz HTTP/1.1" 200 OK
+2026-12-10 03:40:02,964 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:40:03,071 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:40:03,073 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5206.5ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:40:03,080 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:40:03,080 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 6377.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:40:03,081 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=6382.72ms req_id=ad8a2a87-271a-48b7-b6d0-045b9af38c3b
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+INFO:     192.168.194.1:41764 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:40:03,931 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 612.0ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:40:08,683 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:40:08,710 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:40:08,710 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4734.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:40:08,716 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:40:08,718 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5402.3ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:40:08,720 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5407.58ms req_id=916a3e27-be93-40a5-8b2a-21442f1c3159
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:40:09,702 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 772.5ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:40:13,508 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:40:13,541 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:40:13,542 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3781.7ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:40:13,547 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:40:13,547 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4619.8ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:40:13,551 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4626.03ms req_id=8205a2f7-101f-4c7e-8cbc-e3f6e18c99b8
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+INFO:     192.168.194.1:34666 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:40:16,346 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 946.3ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:40:21,945 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:40:22,107 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:40:22,108 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5667.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:40:22,120 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:40:22,120 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 6754.0ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:40:22,125 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=6772.22ms req_id=14e78d07-c7cd-4372-9aa6-9e68ffbd2529
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+INFO:     192.168.194.1:59196 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:40:24,383 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 1438.7ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:40:28,919 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:40:28,952 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:40:28,956 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4524.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:40:28,960 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:40:28,960 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 6051.2ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:40:28,967 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=6087.04ms req_id=9b35d1e7-ce4b-48a6-a8ad-16fc36096298
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:40:30,836 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 1390.1ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:45194 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.194.1:45208 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:40:35,457 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:40:35,540 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:40:35,540 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4587.4ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:40:35,547 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:40:35,549 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 6103.4ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:40:35,553 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=6112.22ms req_id=9e16b55a-7456-473c-b862-a627feb0718b
+2026-12-10 03:40:36,560 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 397.3ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:40:40,434 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:40:40,472 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:40:40,472 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 3820.6ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:40:40,476 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:40:40,476 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4321.4ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:40:40,480 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4328.06ms req_id=83f1b6a6-95cb-463c-b53b-0addebba0a08
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:40:41,676 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 799.8ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:51402 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:40:46,598 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:40:46,624 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:40:46,624 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4894.8ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:40:46,632 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:40:46,632 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5757.5ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:40:46,634 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5759.92ms req_id=6fbaf1d5-715d-4372-afea-ac67797a0824
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:40:47,618 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 472.4ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:40:52,725 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:40:52,756 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:40:52,756 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 5079.3ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:40:52,762 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:40:52,762 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 5622.1ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:40:52,764 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=5628.11ms req_id=6109b8fe-a5e5-4dd5-b514-49e3ee852182
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:40:53,011 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 203.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:58882 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:40:57,562 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:40:57,584 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.90
+2026-12-10 03:40:57,584 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4567.0ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:40:57,590 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:40:57,590 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4783.1ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:40:57,598 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4792.30ms req_id=07b21574-3f1a-4536-a3bd-ffa872babbfc
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:40:57,986 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 323.7ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+2026-12-10 03:41:02,064 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:41:02,079 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.85
+2026-12-10 03:41:02,080 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4088.7ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:41:02,085 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:41:02,086 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4423.8ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:41:02,087 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4426.31ms req_id=81ce5762-b376-4da1-8dd8-5bb0896ee9aa
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+INFO:     192.168.194.1:43074 - "GET /healthz HTTP/1.1" 200 OK
+2026-12-10 03:41:02,374 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 242.9ms | runbooks_retrieved=2 | workload=workload-system/target-workload
+INFO:     192.168.194.1:43086 - "GET /readyz HTTP/1.1" 200 OK
+2026-12-10 03:41:06,943 [INFO] httpx2 (_client.py:1926): HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 03:41:06,980 [INFO] app.services.graph (graph.py:180): ✔ [LLM CALL SUCCESSFUL] Model: 'gpt-4o-mini' | Action: MAINTAIN | Target Replicas: 13 (Current: 13) | Confidence: 0.85
+2026-12-10 03:41:06,980 [INFO] app.services.graph (graph.py:188): ⏱ [LATENCY] LLM inference: 4596.7ms | model=gpt-4o-mini | workload=workload-system/target-workload
+2026-12-10 03:41:06,983 [INFO] app.routers.scaling (scaling.py:64): DECISION RESULT: [LLM CALLED SUCCESSFULLY] Workload: workload-system/target-workload | Action: MAINTAIN | Target: 13 | Source: gpt-4o-mini | Driver: CPU_UTILIZATION
+2026-12-10 03:41:06,984 [INFO] app.routers.scaling (scaling.py:74): ⏱ [LATENCY] Total graph: 4853.8ms | is_fallback=False | workload=workload-system/target-workload
+2026-12-10 03:41:06,985 [INFO] reasoner (main.py:63): HTTP POST /evaluate-scaling status=200 duration=4856.29ms req_id=dccec758-0c4f-429e-a12a-61a03cd933cd
+INFO:     192.168.194.2:58032 - "POST /evaluate-scaling HTTP/1.1" 200 OK
+2026-12-10 03:41:07,284 [INFO] app.services.graph (graph.py:120): ⏱ [LATENCY] RAG retrieval: 251.6ms | runbooks_retrieved=2 | workload=workload-system/target-workload

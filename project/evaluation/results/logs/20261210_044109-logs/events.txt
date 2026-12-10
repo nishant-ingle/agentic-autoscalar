@@ -1,0 +1,180 @@
+LAST SEEN   TYPE      REASON                  OBJECT                                         MESSAGE
+5m19s       Normal    Scheduled               pod/target-workload-d6b55bb6b-5n972            Successfully assigned workload-system/target-workload-d6b55bb6b-5n972 to orbstack
+5m34s       Normal    Scheduled               pod/target-workload-d6b55bb6b-fwrdr            Successfully assigned workload-system/target-workload-d6b55bb6b-fwrdr to orbstack
+12m         Normal    Scheduled               pod/rag-syn-job-ntrgh                          Successfully assigned workload-system/rag-syn-job-ntrgh to orbstack
+2m54s       Normal    Scheduled               pod/target-workload-d6b55bb6b-swqzv            Successfully assigned workload-system/target-workload-d6b55bb6b-swqzv to orbstack
+4m48s       Normal    Scheduled               pod/target-workload-d6b55bb6b-v6kwg            Successfully assigned workload-system/target-workload-d6b55bb6b-v6kwg to orbstack
+2m22s       Normal    Scheduled               pod/target-workload-d6b55bb6b-6bgkc            Successfully assigned workload-system/target-workload-d6b55bb6b-6bgkc to orbstack
+6m51s       Normal    Scheduled               pod/target-workload-d6b55bb6b-v9445            Successfully assigned workload-system/target-workload-d6b55bb6b-v9445 to orbstack
+2m22s       Normal    Scheduled               pod/target-workload-d6b55bb6b-dw27x            Successfully assigned workload-system/target-workload-d6b55bb6b-dw27x to orbstack
+4m48s       Normal    Scheduled               pod/target-workload-d6b55bb6b-dgzsd            Successfully assigned workload-system/target-workload-d6b55bb6b-dgzsd to orbstack
+5m19s       Normal    Scheduled               pod/target-workload-d6b55bb6b-6nf8k            Successfully assigned workload-system/target-workload-d6b55bb6b-6nf8k to orbstack
+13m         Normal    Scheduled               pod/reasoner-service-68c4f9c8d7-tz8jn          Successfully assigned workload-system/reasoner-service-68c4f9c8d7-tz8jn to orbstack
+2m54s       Normal    Scheduled               pod/target-workload-d6b55bb6b-cmv95            Successfully assigned workload-system/target-workload-d6b55bb6b-cmv95 to orbstack
+2m37s       Normal    Scheduled               pod/target-workload-d6b55bb6b-qqr7p            Successfully assigned workload-system/target-workload-d6b55bb6b-qqr7p to orbstack
+5m19s       Normal    Scheduled               pod/target-workload-d6b55bb6b-qpq9t            Successfully assigned workload-system/target-workload-d6b55bb6b-qpq9t to orbstack
+2m22s       Normal    Scheduled               pod/target-workload-d6b55bb6b-pw8zx            Successfully assigned workload-system/target-workload-d6b55bb6b-pw8zx to orbstack
+4m48s       Normal    Scheduled               pod/target-workload-d6b55bb6b-bsnpr            Successfully assigned workload-system/target-workload-d6b55bb6b-bsnpr to orbstack
+2m22s       Normal    Scheduled               pod/target-workload-d6b55bb6b-pgxn6            Successfully assigned workload-system/target-workload-d6b55bb6b-pgxn6 to orbstack
+2m22s       Normal    Scheduled               pod/target-workload-d6b55bb6b-rgqtt            Successfully assigned workload-system/target-workload-d6b55bb6b-rgqtt to orbstack
+2m22s       Normal    Scheduled               pod/target-workload-d6b55bb6b-lgfgp            Successfully assigned workload-system/target-workload-d6b55bb6b-lgfgp to orbstack
+5m4s        Normal    Scheduled               pod/target-workload-d6b55bb6b-cjrmf            Successfully assigned workload-system/target-workload-d6b55bb6b-cjrmf to orbstack
+6m51s       Normal    Scheduled               pod/target-workload-d6b55bb6b-dtl5w            Successfully assigned workload-system/target-workload-d6b55bb6b-dtl5w to orbstack
+4m48s       Normal    Scheduled               pod/target-workload-d6b55bb6b-xl6d6            Successfully assigned workload-system/target-workload-d6b55bb6b-xl6d6 to orbstack
+2m54s       Normal    Scheduled               pod/target-workload-d6b55bb6b-6xf6c            Successfully assigned workload-system/target-workload-d6b55bb6b-6xf6c to orbstack
+6m30s       Normal    Scheduled               pod/target-workload-d6b55bb6b-npg6g            Successfully assigned workload-system/target-workload-d6b55bb6b-npg6g to orbstack
+5m34s       Normal    Scheduled               pod/target-workload-d6b55bb6b-68tvm            Successfully assigned workload-system/target-workload-d6b55bb6b-68tvm to orbstack
+4m48s       Normal    Scheduled               pod/target-workload-d6b55bb6b-dl66j            Successfully assigned workload-system/target-workload-d6b55bb6b-dl66j to orbstack
+6m30s       Normal    Scheduled               pod/target-workload-d6b55bb6b-8zbf2            Successfully assigned workload-system/target-workload-d6b55bb6b-8zbf2 to orbstack
+4m48s       Normal    Scheduled               pod/target-workload-d6b55bb6b-47tk8            Successfully assigned workload-system/target-workload-d6b55bb6b-47tk8 to orbstack
+2m37s       Normal    Scheduled               pod/target-workload-d6b55bb6b-f7hxm            Successfully assigned workload-system/target-workload-d6b55bb6b-f7hxm to orbstack
+2m22s       Normal    Scheduled               pod/target-workload-d6b55bb6b-f58sq            Successfully assigned workload-system/target-workload-d6b55bb6b-f58sq to orbstack
+29m         Normal    ScalingReplicaSet       deployment/target-workload                     (combined from similar events): Scaled down replica set target-workload-d6b55bb6b from 2 to 1
+29m         Normal    SuccessfulDelete        replicaset/target-workload-d6b55bb6b           (combined from similar events): Deleted pod: target-workload-d6b55bb6b-lhztn
+29m         Normal    Killing                 pod/target-workload-d6b55bb6b-lhztn            Stopping container target-service
+13m         Normal    ScalingReplicaSet       deployment/reasoner-service                    Scaled up replica set reasoner-service-68c4f9c8d7 from 0 to 1
+13m         Normal    SuccessfulCreate        replicaset/reasoner-service-68c4f9c8d7         Created pod: reasoner-service-68c4f9c8d7-tz8jn
+13m         Normal    Started                 pod/reasoner-service-68c4f9c8d7-tz8jn          Container started
+13m         Normal    Created                 pod/reasoner-service-68c4f9c8d7-tz8jn          Container created
+13m         Normal    Pulled                  pod/reasoner-service-68c4f9c8d7-tz8jn          Container image "reasoner-service:latest" already present on machine and can be accessed by the pod
+12m         Normal    ScalingReplicaSet       deployment/reasoner-service                    Scaled down replica set reasoner-service-57dfb7d8d8 from 1 to 0
+12m         Normal    SuccessfulDelete        replicaset/reasoner-service-57dfb7d8d8         Deleted pod: reasoner-service-57dfb7d8d8-7m9hh
+12m         Normal    Killing                 pod/reasoner-service-57dfb7d8d8-7m9hh          Stopping container reasoner
+12m         Normal    SuccessfulCreate        job/rag-syn-job                                Created pod: rag-syn-job-ntrgh
+12m         Normal    Started                 pod/rag-syn-job-ntrgh                          Container started
+12m         Normal    Created                 pod/rag-syn-job-ntrgh                          Container created
+12m         Normal    Pulled                  pod/rag-syn-job-ntrgh                          Container image "rag-syn-generator:latest" already present on machine and can be accessed by the pod
+11m         Normal    Completed               job/rag-syn-job                                Job completed
+6m52s       Normal    ScalingExecuted         agenticautoscaler/target-workload-autoscaler   Scaled deployment target-workload from 1 to 3 replicas (Action: SCALE_UP)
+6m52s       Normal    SuccessfulCreate        replicaset/target-workload-d6b55bb6b           Created pod: target-workload-d6b55bb6b-v9445
+6m52s       Normal    SuccessfulCreate        replicaset/target-workload-d6b55bb6b           Created pod: target-workload-d6b55bb6b-dtl5w
+6m51s       Normal    Pulled                  pod/target-workload-d6b55bb6b-v9445            Container image "target-service:latest" already present on machine and can be accessed by the pod
+6m51s       Normal    Pulled                  pod/target-workload-d6b55bb6b-dtl5w            Container image "target-service:latest" already present on machine and can be accessed by the pod
+6m50s       Normal    Started                 pod/target-workload-d6b55bb6b-dtl5w            Container started
+6m50s       Normal    Started                 pod/target-workload-d6b55bb6b-v9445            Container started
+6m50s       Normal    Created                 pod/target-workload-d6b55bb6b-v9445            Container created
+6m50s       Normal    Created                 pod/target-workload-d6b55bb6b-dtl5w            Container created
+6m46s       Warning   GuardrailInterception   agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 8, enforced 3. Scale-up from 3 to 8 rejected: prior scaling event occurred 6s ago (cooldown period is 15s; cooldown remaining 9s)
+6m40s       Warning   GuardrailInterception   agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 6, enforced 3. Scale-up from 3 to 6 rejected: prior scaling event occurred 12s ago (cooldown period is 15s; cooldown remaining 3s)
+6m36s       Normal    Killing                 pod/target-workload-d6b55bb6b-dtl5w            Stopping container target-service
+6m36s       Normal    SuccessfulDelete        replicaset/target-workload-d6b55bb6b           Deleted pod: target-workload-d6b55bb6b-v9445
+6m36s       Normal    SuccessfulDelete        replicaset/target-workload-d6b55bb6b           Deleted pod: target-workload-d6b55bb6b-dtl5w
+6m36s       Normal    Killing                 pod/target-workload-d6b55bb6b-v9445            Stopping container target-service
+6m31s       Normal    SuccessfulCreate        replicaset/target-workload-d6b55bb6b           Created pod: target-workload-d6b55bb6b-8zbf2
+6m31s       Normal    SuccessfulRescale       horizontalpodautoscaler/target-workload-hpa    New size: 3; reason: cpu resource utilization (percentage of request) above target
+6m30s       Normal    Created                 pod/target-workload-d6b55bb6b-npg6g            Container created
+6m30s       Normal    Pulled                  pod/target-workload-d6b55bb6b-npg6g            Container image "target-service:latest" already present on machine and can be accessed by the pod
+6m30s       Normal    Started                 pod/target-workload-d6b55bb6b-8zbf2            Container started
+6m30s       Normal    Created                 pod/target-workload-d6b55bb6b-8zbf2            Container created
+6m30s       Normal    Pulled                  pod/target-workload-d6b55bb6b-8zbf2            Container image "target-service:latest" already present on machine and can be accessed by the pod
+6m30s       Normal    Started                 pod/target-workload-d6b55bb6b-npg6g            Container started
+6m20s       Normal    Killing                 pod/target-workload-d6b55bb6b-8zbf2            Stopping container target-service
+6m20s       Normal    Killing                 pod/target-workload-d6b55bb6b-npg6g            Stopping container target-service
+6m20s       Normal    ScalingReplicaSet       deployment/target-workload                     Scaled down replica set target-workload-d6b55bb6b from 3 to 1
+6m20s       Warning   Unhealthy               pod/target-workload-d6b55bb6b-npg6g            Readiness probe failed: Get "http://192.168.194.59:8080/readyz": dial tcp 192.168.194.59:8080: connect: connection refused
+6m20s       Warning   Unhealthy               pod/target-workload-d6b55bb6b-8zbf2            Readiness probe failed: Get "http://192.168.194.58:8080/readyz": dial tcp 192.168.194.58:8080: connect: connection refused
+5m35s       Normal    SuccessfulRescale       horizontalpodautoscaler/target-workload-hpa    New size: 3; reason: cpu resource utilization (percentage of request) above target
+5m35s       Normal    ScalingReplicaSet       deployment/target-workload                     Scaled up replica set target-workload-d6b55bb6b from 1 to 3
+5m34s       Normal    Pulled                  pod/target-workload-d6b55bb6b-68tvm            Container image "target-service:latest" already present on machine and can be accessed by the pod
+5m34s       Normal    Pulled                  pod/target-workload-d6b55bb6b-fwrdr            Container image "target-service:latest" already present on machine and can be accessed by the pod
+5m33s       Normal    Started                 pod/target-workload-d6b55bb6b-fwrdr            Container started
+5m33s       Normal    Started                 pod/target-workload-d6b55bb6b-68tvm            Container started
+5m33s       Normal    Created                 pod/target-workload-d6b55bb6b-68tvm            Container created
+5m33s       Normal    Created                 pod/target-workload-d6b55bb6b-fwrdr            Container created
+5m20s       Normal    SuccessfulRescale       horizontalpodautoscaler/target-workload-hpa    New size: 6; reason: cpu resource utilization (percentage of request) above target
+5m18s       Normal    Started                 pod/target-workload-d6b55bb6b-qpq9t            Container started
+5m18s       Normal    Started                 pod/target-workload-d6b55bb6b-6nf8k            Container started
+5m18s       Normal    Pulled                  pod/target-workload-d6b55bb6b-5n972            Container image "target-service:latest" already present on machine and can be accessed by the pod
+5m18s       Normal    Created                 pod/target-workload-d6b55bb6b-5n972            Container created
+5m18s       Normal    Started                 pod/target-workload-d6b55bb6b-5n972            Container started
+5m18s       Normal    Pulled                  pod/target-workload-d6b55bb6b-6nf8k            Container image "target-service:latest" already present on machine and can be accessed by the pod
+5m18s       Normal    Created                 pod/target-workload-d6b55bb6b-qpq9t            Container created
+5m18s       Normal    Pulled                  pod/target-workload-d6b55bb6b-qpq9t            Container image "target-service:latest" already present on machine and can be accessed by the pod
+5m18s       Normal    Created                 pod/target-workload-d6b55bb6b-6nf8k            Container created
+5m4s        Normal    SuccessfulRescale       horizontalpodautoscaler/target-workload-hpa    New size: 7; reason: cpu resource utilization (percentage of request) above target
+5m3s        Normal    Created                 pod/target-workload-d6b55bb6b-cjrmf            Container created
+5m3s        Normal    Started                 pod/target-workload-d6b55bb6b-cjrmf            Container started
+5m3s        Normal    Pulled                  pod/target-workload-d6b55bb6b-cjrmf            Container image "target-service:latest" already present on machine and can be accessed by the pod
+4m49s       Normal    SuccessfulRescale       horizontalpodautoscaler/target-workload-hpa    New size: 13; reason: cpu resource utilization (percentage of request) above target
+4m44s       Normal    Created                 pod/target-workload-d6b55bb6b-dgzsd            Container created
+4m44s       Normal    Pulled                  pod/target-workload-d6b55bb6b-47tk8            Container image "target-service:latest" already present on machine and can be accessed by the pod
+4m44s       Normal    Created                 pod/target-workload-d6b55bb6b-bsnpr            Container created
+4m44s       Normal    Pulled                  pod/target-workload-d6b55bb6b-bsnpr            Container image "target-service:latest" already present on machine and can be accessed by the pod
+4m44s       Normal    Pulled                  pod/target-workload-d6b55bb6b-v6kwg            Container image "target-service:latest" already present on machine and can be accessed by the pod
+4m44s       Normal    Pulled                  pod/target-workload-d6b55bb6b-xl6d6            Container image "target-service:latest" already present on machine and can be accessed by the pod
+4m44s       Normal    Pulled                  pod/target-workload-d6b55bb6b-dl66j            Container image "target-service:latest" already present on machine and can be accessed by the pod
+4m44s       Normal    Pulled                  pod/target-workload-d6b55bb6b-dgzsd            Container image "target-service:latest" already present on machine and can be accessed by the pod
+4m43s       Normal    Created                 pod/target-workload-d6b55bb6b-v6kwg            Container created
+4m43s       Normal    Started                 pod/target-workload-d6b55bb6b-dgzsd            Container started
+4m43s       Normal    Created                 pod/target-workload-d6b55bb6b-47tk8            Container created
+4m43s       Normal    Started                 pod/target-workload-d6b55bb6b-dl66j            Container started
+4m43s       Normal    Created                 pod/target-workload-d6b55bb6b-xl6d6            Container created
+4m43s       Normal    Created                 pod/target-workload-d6b55bb6b-dl66j            Container created
+4m43s       Normal    Started                 pod/target-workload-d6b55bb6b-bsnpr            Container started
+4m42s       Normal    Started                 pod/target-workload-d6b55bb6b-47tk8            Container started
+4m42s       Normal    Started                 pod/target-workload-d6b55bb6b-v6kwg            Container started
+4m42s       Normal    Started                 pod/target-workload-d6b55bb6b-xl6d6            Container started
+4m19s       Warning   Unhealthy               pod/target-workload-d6b55bb6b-cjrmf            Readiness probe failed: Get "http://192.168.194.65:8080/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+3m15s       Warning   Unhealthy               pod/target-workload-d6b55bb6b-47tk8            Readiness probe failed: Get "http://192.168.194.69:8080/readyz": dial tcp 192.168.194.69:8080: connect: connection refused
+3m15s       Warning   Unhealthy               pod/target-workload-d6b55bb6b-xl6d6            Readiness probe failed: Get "http://192.168.194.70:8080/readyz": dial tcp 192.168.194.70:8080: connect: connection refused
+3m15s       Normal    Killing                 pod/target-workload-d6b55bb6b-47tk8            Stopping container target-service
+3m15s       Normal    Killing                 pod/target-workload-d6b55bb6b-xl6d6            Stopping container target-service
+3m15s       Normal    Killing                 pod/target-workload-d6b55bb6b-dl66j            Stopping container target-service
+3m15s       Normal    Killing                 pod/target-workload-d6b55bb6b-6nf8k            Stopping container target-service
+3m15s       Warning   Unhealthy               pod/target-workload-d6b55bb6b-dgzsd            Readiness probe failed: Get "http://192.168.194.67:8080/readyz": dial tcp 192.168.194.67:8080: connect: connection refused
+3m15s       Normal    Killing                 pod/target-workload-d6b55bb6b-5n972            Stopping container target-service
+3m15s       Normal    Killing                 pod/target-workload-d6b55bb6b-68tvm            Stopping container target-service
+3m15s       Warning   Unhealthy               pod/target-workload-d6b55bb6b-v6kwg            Readiness probe failed: Get "http://192.168.194.71:8080/readyz": dial tcp 192.168.194.71:8080: connect: connection refused
+3m15s       Normal    Killing                 pod/target-workload-d6b55bb6b-v6kwg            Stopping container target-service
+3m15s       Normal    Killing                 pod/target-workload-d6b55bb6b-cjrmf            Stopping container target-service
+3m15s       Normal    Killing                 pod/target-workload-d6b55bb6b-fwrdr            Stopping container target-service
+3m15s       Normal    Killing                 pod/target-workload-d6b55bb6b-dgzsd            Stopping container target-service
+3m15s       Normal    Killing                 pod/target-workload-d6b55bb6b-qpq9t            Stopping container target-service
+3m13s       Normal    Killing                 pod/target-workload-d6b55bb6b-bsnpr            Stopping container target-service
+2m54s       Normal    ScalingExecuted         agenticautoscaler/target-workload-autoscaler   Scaled deployment target-workload from 1 to 4 replicas (Action: SCALE_UP)
+2m53s       Normal    Pulled                  pod/target-workload-d6b55bb6b-6xf6c            Container image "target-service:latest" already present on machine and can be accessed by the pod
+2m53s       Normal    Created                 pod/target-workload-d6b55bb6b-cmv95            Container created
+2m53s       Normal    Started                 pod/target-workload-d6b55bb6b-6xf6c            Container started
+2m53s       Normal    Created                 pod/target-workload-d6b55bb6b-6xf6c            Container created
+2m53s       Normal    Pulled                  pod/target-workload-d6b55bb6b-cmv95            Container image "target-service:latest" already present on machine and can be accessed by the pod
+2m53s       Normal    Started                 pod/target-workload-d6b55bb6b-cmv95            Container started
+2m53s       Normal    Started                 pod/target-workload-d6b55bb6b-swqzv            Container started
+2m53s       Normal    Created                 pod/target-workload-d6b55bb6b-swqzv            Container created
+2m53s       Normal    Pulled                  pod/target-workload-d6b55bb6b-swqzv            Container image "target-service:latest" already present on machine and can be accessed by the pod
+2m50s       Warning   GuardrailInterception   agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 6, enforced 4. Scale-up from 4 to 6 rejected: prior scaling event occurred 5s ago (cooldown period is 15s; cooldown remaining 10s)
+2m45s       Warning   GuardrailInterception   agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 6, enforced 4. Scale-up from 4 to 6 rejected: prior scaling event occurred 10s ago (cooldown period is 15s; cooldown remaining 5s)
+2m38s       Normal    ScalingExecuted         agenticautoscaler/target-workload-autoscaler   Scaled deployment target-workload from 4 to 6 replicas (Action: SCALE_UP)
+2m37s       Normal    Pulled                  pod/target-workload-d6b55bb6b-f7hxm            Container image "target-service:latest" already present on machine and can be accessed by the pod
+2m37s       Normal    Pulled                  pod/target-workload-d6b55bb6b-qqr7p            Container image "target-service:latest" already present on machine and can be accessed by the pod
+2m37s       Normal    Started                 pod/target-workload-d6b55bb6b-qqr7p            Container started
+2m37s       Normal    Created                 pod/target-workload-d6b55bb6b-f7hxm            Container created
+2m37s       Normal    Started                 pod/target-workload-d6b55bb6b-f7hxm            Container started
+2m37s       Normal    Created                 pod/target-workload-d6b55bb6b-qqr7p            Container created
+2m32s       Warning   GuardrailInterception   agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 9, enforced 6. Scale-up from 6 to 9 rejected: prior scaling event occurred 6s ago (cooldown period is 15s; cooldown remaining 9s)
+2m28s       Warning   GuardrailInterception   agenticautoscaler/target-workload-autoscaler   [CooldownRateLimiting] REJECTED: proposed 9, enforced 6. Scale-up from 6 to 9 rejected: prior scaling event occurred 11s ago (cooldown period is 15s; cooldown remaining 4s)
+2m23s       Normal    ScalingExecuted         agenticautoscaler/target-workload-autoscaler   Scaled deployment target-workload from 6 to 13 replicas (Action: SCALE_UP)
+2m23s       Normal    SuccessfulCreate        replicaset/target-workload-d6b55bb6b           (combined from similar events): Created pod: target-workload-d6b55bb6b-pw8zx
+2m23s       Normal    ScalingReplicaSet       deployment/target-workload                     Scaled up replica set target-workload-d6b55bb6b from 6 to 13
+2m21s       Normal    Pulled                  pod/target-workload-d6b55bb6b-dw27x            Container image "target-service:latest" already present on machine and can be accessed by the pod
+2m21s       Normal    Pulled                  pod/target-workload-d6b55bb6b-rgqtt            Container image "target-service:latest" already present on machine and can be accessed by the pod
+2m21s       Normal    Pulled                  pod/target-workload-d6b55bb6b-pgxn6            Container image "target-service:latest" already present on machine and can be accessed by the pod
+2m21s       Normal    Pulled                  pod/target-workload-d6b55bb6b-f58sq            Container image "target-service:latest" already present on machine and can be accessed by the pod
+2m21s       Normal    Pulled                  pod/target-workload-d6b55bb6b-lgfgp            Container image "target-service:latest" already present on machine and can be accessed by the pod
+2m21s       Normal    Pulled                  pod/target-workload-d6b55bb6b-pw8zx            Container image "target-service:latest" already present on machine and can be accessed by the pod
+2m21s       Normal    Pulled                  pod/target-workload-d6b55bb6b-6bgkc            Container image "target-service:latest" already present on machine and can be accessed by the pod
+2m20s       Normal    Started                 pod/target-workload-d6b55bb6b-6bgkc            Container started
+2m20s       Normal    Created                 pod/target-workload-d6b55bb6b-pgxn6            Container created
+2m20s       Normal    Created                 pod/target-workload-d6b55bb6b-f58sq            Container created
+2m20s       Normal    Created                 pod/target-workload-d6b55bb6b-6bgkc            Container created
+2m20s       Normal    Created                 pod/target-workload-d6b55bb6b-lgfgp            Container created
+2m20s       Normal    Created                 pod/target-workload-d6b55bb6b-pw8zx            Container created
+2m20s       Normal    Started                 pod/target-workload-d6b55bb6b-lgfgp            Container started
+2m20s       Normal    Started                 pod/target-workload-d6b55bb6b-f58sq            Container started
+2m20s       Normal    Started                 pod/target-workload-d6b55bb6b-pgxn6            Container started
+2m20s       Normal    Started                 pod/target-workload-d6b55bb6b-pw8zx            Container started
+2m20s       Normal    Started                 pod/target-workload-d6b55bb6b-dw27x            Container started
+2m20s       Normal    Created                 pod/target-workload-d6b55bb6b-dw27x            Container created
+2m20s       Normal    Created                 pod/target-workload-d6b55bb6b-rgqtt            Container created
+2m20s       Normal    Started                 pod/target-workload-d6b55bb6b-rgqtt            Container started
+49s         Warning   Unhealthy               pod/postgres-6b8b4cb4d8-kfbf4                  Liveness probe failed: command timed out: "pg_isready -U agentic_autoscalar -d agentic_autoscalar_db" timed out after 1s
+35s         Warning   Unhealthy               pod/postgres-6b8b4cb4d8-kfbf4                  Readiness probe failed: command timed out: "pg_isready -U agentic_autoscalar -d agentic_autoscalar_db" timed out after 1s

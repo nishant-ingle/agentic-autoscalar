@@ -13,12 +13,12 @@ rules:
   - patch
 - apiGroups:
   - ""
-  - metrics.k8s.io
   resources:
   - pods
   verbs:
   - get
   - list
+  - watch
 - apiGroups:
   - apps
   resources:
@@ -69,3 +69,10 @@ rules:
   - get
   - patch
   - update
+- apiGroups:
+  - metrics.k8s.io
+  resources:
+  - pods
+  verbs:
+  - get
+  - list

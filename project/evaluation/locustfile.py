@@ -159,7 +159,7 @@ class MicroserviceUser(HttpUser):
         )
 
 
-class StepAndSpikeShape(LoadTestShape):
+class StepAndSpikeProfile:
     """Dynamic load shape generating reproducible step-load and sudden flash-crowd traffic spikes.
 
     Stages:
@@ -172,13 +172,11 @@ class StepAndSpikeShape(LoadTestShape):
     7. Idle Baseline: Final 5 users.
     """
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, stage_duration=None):
         # Allow scaling the duration of each stage via environment variables.
         # Default stage duration: 30 seconds (total 210s) for standard runs.
         # A stage duration of 258 seconds runs the seven stages for about 30 minutes.
-        self.stage_duration = int(os.getenv("STAGE_DURATION_SECS", "30"))
-        self.total_stages = 7
+        self.stage_duration = int(stage_duration or os.getenv("STAGE_DURATION_SECS", "30"))
 
     def get_stages(self):
         sd = self.stage_duration
@@ -192,9 +190,66 @@ class StepAndSpikeShape(LoadTestShape):
             {"duration": sd * 7, "users": 5, "spawn_rate": 10},    # 7. Idle baseline
         ]
 
-    def tick(self) -> Optional[Tuple[int, float]]:
-        run_time = self.get_run_time()
+    @property
+    def total_duration(self):
+        return self.stage_duration * 7
+
+    def users_at(self, run_time):
         for stage in self.get_stages():
             if run_time < stage["duration"]:
                 return stage["users"], stage["spawn_rate"]
         return None
+
+
+class ExponentialTwoRampProfile:
+    """Exponential rise to a small plateau, then a second rise to peak load."""
+
+    def __init__(self, stage_duration=None, peak_users=None):
+        self.stage_duration = int(stage_duration or os.getenv("STAGE_DURATION_SECS", "30"))
+        self.peak_users = int(peak_users or os.getenv("PEAK_USERS", "150"))
+        self.ramp_duration = self.stage_duration * 2
+        self.plateau_duration = self.stage_duration
+        self.intermediate_users = max(5, round(self.peak_users * 0.4))
+        self.total_duration = self.ramp_duration * 2 + self.plateau_duration
+
+    def users_at(self, run_time):
+        if run_time >= self.total_duration:
+            return None
+        base_users = 5
+        spawn_rate = max(1, self.peak_users / self.ramp_duration)
+        if run_time < self.ramp_duration:
+            fraction = run_time / self.ramp_duration
+            users = base_users * (self.intermediate_users / base_users) ** fraction
+        elif run_time < self.ramp_duration + self.plateau_duration:
+            users = self.intermediate_users
+        else:
+            fraction = (run_time - self.ramp_duration - self.plateau_duration) / self.ramp_duration
+            users = self.intermediate_users * (self.peak_users / self.intermediate_users) ** fraction
+        return max(1, round(users)), spawn_rate
+
+
+class StepAndSpikeShape(LoadTestShape):
+    """Default Locust shape; select another profile with LOAD_PROFILE."""
+
+    def __init__(self):
+        super().__init__()
+        profile_name = os.getenv("LOAD_PROFILE", "step-spike").lower()
+        profiles = {"step-spike": StepAndSpikeProfile, "exponential": ExponentialTwoRampProfile}
+        if profile_name not in profiles:
+            raise ValueError(f"Unknown LOAD_PROFILE {profile_name!r}; choose step-spike or exponential")
+        self.profile = profiles[profile_name]()
+
+    def get_stages(self):
+        return self.profile.get_stages() if isinstance(self.profile, StepAndSpikeProfile) else []
+
+    @property
+    def stage_duration(self):
+        """Expose the default profile duration for backwards-compatible tests/tools."""
+        return self.profile.stage_duration
+
+    @stage_duration.setter
+    def stage_duration(self, value):
+        self.profile.stage_duration = int(value)
+
+    def tick(self) -> Optional[Tuple[int, float]]:
+        return self.profile.users_at(self.get_run_time())

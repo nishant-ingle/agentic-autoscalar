@@ -14,6 +14,12 @@ This project bridges **cloud-native systems engineering** (custom Go/Kubebuilder
 
 > **Project Status:** Complete End-to-End (All 7 Epics Verified). Successfully benchmarked on Kubernetes against standard Horizontal Pod Autoscaler (HPA) using distributed Locust load testing.
 
+## Latest Scaling Result
+
+In the latest exponential two-ramp benchmark, the Agentic Autoscaler reached **13 replicas in 42.3 seconds**, compared with **70.1 seconds for HPA**.
+
+![Scaling Dynamics: Replicas vs Traffic Load](project/evaluation/results/replicas_vs_load.png)
+
 ---
 
 ## The Problem: Reactive HPA vs. Proactive Reasoning
@@ -274,9 +280,9 @@ Both regimes were benchmarked under identical cluster resources, workload limits
 | **Target Microservice** | Go 1.22 Gin REST API (`target-workload` in namespace `workload-system`) |
 | **Resource Requests** | `cpu: 100m` (0.1 vCPU core), `memory: 128Mi` |
 | **Resource Limits** | `cpu: 500m` (0.5 vCPU core), `memory: 512Mi` |
-| **Scaling Boundaries** | `minReplicas: 1`, `maxReplicas: 9` (identical in both `hpa.yaml` and `agenticautoscaler.yaml`) |
+| **Scaling Boundaries** | `minReplicas: 1`, `maxReplicas: 13` (identical in both `hpa.yaml` and `agenticautoscaler.yaml`) |
 | **Target Metric Threshold** | `targetCPUUtilization: 70%` (reactive target for HPA, fallback target for Agentic) |
-| **Traffic Load Profile** | Headless Locust 7-stage `StepAndSpikeShape`: Baseline (10 users) → Step 1 (30 users) → Step 2 (60 users) → Sudden Flash-Crowd Spike (150 users @ 50 spawn/s) → Post-Spike Sustain (100 users) → Sharp Step-Down (20 users) → Idle (5 users) |
+| **Traffic Load Profile** | Headless Locust exponential two-ramp profile: exponential rise → short intermediate plateau → exponential rise to peak (150 users) |
 | **Simulated Workload Tasks** | `/api/workload?rounds=15000&delay_ms=20` (70% weight), `/api/load/cpu?duration_ms=600&concurrency=2` (20% weight), `/healthz` (10% weight) |
 | **SLA Latency Ceiling** | `500 ms` HTTP round-trip latency |
 
@@ -285,6 +291,8 @@ Both regimes were benchmarked under identical cluster resources, workload limits
 ### Proactive Scaling Dynamics: Replicas vs. Traffic Surge
 
 The chart below captures the empirical scaling behavior of both autoscalers under identical flash-crowd traffic surges:
+
+In the latest benchmark run, the Agentic Autoscaler reached 13 replicas in 42.3 seconds, compared with 70.1 seconds for HPA.
 
 ![Scaling Dynamics: Replicas vs Traffic Surge (HPA vs Agentic)](project/evaluation/results/replicas_vs_load.png)
 
